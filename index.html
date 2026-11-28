@@ -1,27 +1,102 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Проект — для сборщиков</title>
+<title>Заказы — для сборщиков</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;background:#a9b4c2;color:#1d2634;font:16px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 28px) 16px 32px}
-main{width:100%;max-width:440px}
+body{margin:0;min-height:100vh;background:#a9b4c2;color:#1d2634;font:16px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 14px 40px}
+main{width:100%;max-width:480px}
 h1{font-size:24px;margin:0 0 4px}
-p{margin:0 0 22px;color:#3b4658}
-.c{display:flex;align-items:center;gap:14px;background:#e4e9f0;border-radius:16px;padding:18px 16px;margin-bottom:12px;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(30,40,55,.12)}
+.sub{margin:0 0 16px;color:#3b4658}
+.back{display:inline-block;margin:0 0 12px;color:#3b5272;text-decoration:none;font-weight:600}
+#q{width:100%;padding:13px 14px;border:0;border-radius:14px;font:inherit;background:#e4e9f0;margin-bottom:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.c{display:flex;align-items:center;gap:14px;background:#e4e9f0;border-radius:16px;padding:16px;margin-bottom:10px;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(30,40,55,.12);border:0;width:100%;font:inherit;text-align:left;cursor:pointer}
 .c:active{transform:scale(.98);background:#d3dae5}
-.i{font-size:30px;width:44px;text-align:center}
-.t{flex:1;font-size:19px;font-weight:600;display:flex;flex-direction:column}
+.i{font-size:28px;width:40px;text-align:center;flex:none}
+.t{flex:1;font-size:18px;font-weight:600;display:flex;flex-direction:column;min-width:0}
 .t small{font-size:13px;font-weight:400;color:#586578}
-.a{font-size:28px;color:#3b5272}
+.a{font-size:26px;color:#3b5272}
 .pdf{background:#cfdaec}
-.note{font-size:13px;color:#3b4658;margin-top:18px}
-</style></head><body><main>
-<h1>Проект мебели</h1>
-<p>Выберите комнату — модель откроется прямо в телефоне.</p>
-<a class="c" href="%D0%9A%D1%83%D1%85%D0%BD%D1%8F.html"><span class="i">🍳</span><span class="t">Кухня<small>3D-модель</small></span><span class="a">›</span></a>
-<a class="c" href="%D0%A1%D0%BF%D0%B0%D0%BB%D1%8C%D0%BD%D1%8F%20.html"><span class="i">🛏</span><span class="t">Спальня<small>3D-модель</small></span><span class="a">›</span></a>
-<a class="c" href="%D0%A1%D0%A3%20.html"><span class="i">🚿</span><span class="t">Санузел<small>3D-модель</small></span><span class="a">›</span></a>
-<a class="c pdf" href="%D0%94.pdf"><span class="i">📄</span><span class="t">Список деталей<small>PDF</small></span><span class="a">›</span></a>
-<div class="note">Модель можно вращать пальцем, приближать двумя пальцами. Чтобы вернуться сюда — кнопка «Назад» в браузере.</div>
-</main></body></html>
+.share{display:block;width:100%;margin-top:6px;padding:13px;border:0;border-radius:14px;background:#3b5272;color:#fff;font:inherit;font-weight:600}
+.msg{background:#e4e9f0;border-radius:14px;padding:16px;color:#3b4658}
+.note{font-size:13px;color:#3b4658;margin-top:16px}
+</style></head><body><main id="app"><p class="msg">Загрузка…</p></main>
+<script>
+var OWNER='sula-cad',REPO='sula-cad',BRANCH='main';
+var ROOT='Проект';               // название для файлов, лежащих не в папке
+var SKIP=/^(index\.html|readme\.md|pr|\.nojekyll)$/i;
+var app=document.getElementById('app'),orders={};
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function url(p){return p.split('/').map(encodeURIComponent).join('/')}
+function icon(n){n=n.toLowerCase();
+ if(/кух/.test(n))return'🍳';if(/спал/.test(n))return'🛏';if(/^су(\s|$)|ван|сануз|туал/.test(n))return'🚿';
+ if(/дет/.test(n))return'🧸';if(/гост|зал/.test(n))return'🛋';if(/прих|корид/.test(n))return'🚪';
+ if(/шкаф|гардер/.test(n))return'🗄';return'📐'}
+function word(n,a,b,c){n%=100;if(n>10&&n<20)return c;n%=10;return n==1?a:n>1&&n<5?b:c}
+
+function group(paths){
+ var g={};
+ paths.forEach(function(p){
+  var parts=p.split('/'),file=parts.pop(),dir=parts.length?parts[0]:ROOT;
+  if(parts.length>1)return;                   // только один уровень папок
+  if(!parts.length&&SKIP.test(file))return;
+  var ext=(file.split('.').pop()||'').toLowerCase();
+  if(ext!=='html'&&ext!=='htm'&&ext!=='pdf')return;
+  (g[dir]=g[dir]||[]).push({path:p,name:file.replace(/\.[^.]+$/,'').trim(),pdf:ext==='pdf'});
+ });
+ return g;
+}
+
+function load(){
+ var KEY='orders-cache',cache=null;
+ try{cache=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(cache&&Date.now()-cache.t<5*60e3)return Promise.resolve(cache.p);
+ return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/git/trees/'+BRANCH+'?recursive=1')
+  .then(function(r){if(!r.ok)throw r.status;return r.json()})
+  .then(function(j){var p=j.tree.filter(function(x){return x.type==='blob'}).map(function(x){return x.path});
+   try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),p:p}))}catch(e){}return p})
+  .catch(function(e){if(cache)return cache.p;throw e});
+}
+
+function list(){
+ var names=Object.keys(orders).sort(function(a,b){return a.localeCompare(b,'ru',{numeric:true})});
+ app.innerHTML='<h1>Заказы</h1><p class="sub">Выберите заказ, затем комнату.</p>'+
+  (names.length>5?'<input id="q" type="search" placeholder="Поиск заказа">':'')+'<div id="l"></div>';
+ var l=document.getElementById('l'),q=document.getElementById('q');
+ function draw(){var f=q?q.value.trim().toLowerCase():'';
+  var h=names.filter(function(n){return n.toLowerCase().indexOf(f)>=0}).map(function(n){
+   var rooms=orders[n].filter(function(x){return!x.pdf}).length;
+   return'<a class="c" href="#'+encodeURIComponent(n)+'"><span class="i">📁</span><span class="t">'+esc(n)+
+    '<small>'+rooms+' '+word(rooms,'комната','комнаты','комнат')+'</small></span><span class="a">›</span></a>'}).join('');
+  l.innerHTML=h||'<p class="msg">Ничего не найдено</p>'}
+ if(q)q.oninput=draw;draw();
+}
+
+function order(n){
+ var items=orders[n];
+ if(!items){location.hash='';return}
+ items=items.slice().sort(function(a,b){return a.pdf-b.pdf||a.name.localeCompare(b.name,'ru')});
+ app.innerHTML=(Object.keys(orders).length>1?'<a class="back" href="#">‹ Все заказы</a>':'')+
+  '<h1>'+esc(n)+'</h1><p class="sub">Выберите комнату — модель откроется прямо в телефоне.</p>'+
+  items.map(function(x){return'<a class="c'+(x.pdf?' pdf':'')+'" href="'+url(x.path)+'"><span class="i">'+(x.pdf?'📄':icon(x.name))+
+   '</span><span class="t">'+esc(x.pdf?'Список деталей':x.name)+'<small>'+(x.pdf?esc(x.name)+'.pdf':'3D-модель')+
+   '</small></span><span class="a">›</span></a>'}).join('')+
+  '<button class="share" id="sh">Отправить ссылку на этот заказ</button>'+
+  '<div class="note">Модель вращается пальцем, приближается двумя пальцами. Вернуться сюда — кнопка «Назад» в браузере.</div>';
+ document.getElementById('sh').onclick=function(){var u=location.href,b=this;
+  if(navigator.share)navigator.share({title:n,url:u}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='Ссылка скопирована'});
+  else prompt('Ссылка на заказ:',u)};
+}
+
+function route(){window.scrollTo(0,0);var h=decodeURIComponent(location.hash.slice(1));
+ var names=Object.keys(orders);
+ if(h)order(h);else if(names.length===1)order(names[0]);else list()}
+
+load().then(function(p){orders=group(p);
+ if(!Object.keys(orders).length){app.innerHTML='<p class="msg">Пока нет заказов.</p>';return}
+ window.onhashchange=route;route()})
+.catch(function(){app.innerHTML='<p class="msg">Не удалось загрузить список заказов. Проверьте интернет и обновите страницу.</p>'});
+</script>
+</body></html>
