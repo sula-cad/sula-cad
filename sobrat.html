@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Собрать заказ в один файл</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#a9b4c2;color:#1d2634;font:16px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 14px 40px}
+main{width:100%;max-width:480px}
+h1{font-size:24px;margin:0 0 6px}
+.sub{margin:0 0 14px;color:#3b4658}
+.box{background:#e4e9f0;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(30,40,55,.12)}
+label{display:block;font-weight:600;margin-bottom:8px}
+input[type=text]{width:100%;padding:12px;border:0;border-radius:12px;font:inherit;background:#fff}
+input[type=file]{width:100%;font:inherit}
+.hint{font-size:13px;color:#586578;margin-top:6px}
+ul{margin:8px 0 0;padding-left:20px}
+button,.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;font:inherit;font-weight:700;background:#3b5272;color:#fff;text-align:center;text-decoration:none;margin-top:8px}
+button:disabled{opacity:.5}
+.sec{background:#d3dae5;color:#1d2634}
+.ok{color:#1e6b34;font-weight:600}.err{color:#a3262a;font-weight:600}
+</style></head><body><main>
+<h1>Собрать заказ</h1>
+<p class="sub">Все комнаты и PDF → один файл для WhatsApp. Файлы никуда не загружаются, всё делается на телефоне.</p>
+<div class="box">
+ <label>Файлы заказа</label>
+ <input type="file" id="f" multiple accept=".html,.htm,.pdf,text/html,application/pdf">
+ <ul id="list" class="hint"></ul>
+</div>
+<div class="box">
+ <label>Название заказа</label>
+ <input type="text" id="name" placeholder="ЖК Жетису Береке ГАБИТ">
+</div>
+<button id="go" disabled>Собрать файл</button>
+<div id="out" hidden>
+ <p id="st" class="ok"></p>
+ <button id="share">Отправить в WhatsApp</button>
+ <a class="btn sec" id="dl">Сохранить файл</a>
+</div>
+
+<script>
+/* ---------- шаблон итогового файла ---------- */
+function buildOrder(name,rooms,pdfs){
+ function js(v){return JSON.stringify(v).replace(/<\//g,'<\\/').replace(/<!--/g,'<\\!--')}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ var css='*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}'+
+  'html,body{margin:0;height:100%;overflow:hidden;background:#a9b4c2;font:14px/1.3 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1d2634}'+
+  '#bar{position:fixed;left:0;right:0;top:0;z-index:9;display:flex;gap:6px;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;'+
+  'padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:#1d2634}'+
+  '#bar button{flex:none;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;background:#3b5272;color:#fff}'+
+  '#bar button.on{background:#e4e9f0;color:#1d2634}'+
+  '#bar .pdf{background:#586578}'+
+  '#fr{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:#a9b4c2}'+
+  '#msg{position:fixed;left:0;right:0;top:50%;text-align:center;color:#3b4658}';
+ return '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8">\n'+
+ '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n'+
+ '<title>'+esc(name)+'</title><style>'+css+'</style></head><body>\n'+
+ '<div id="bar"></div><div id="msg">Загрузка…</div><iframe id="fr" allow="fullscreen"></iframe>\n'+
+ '<script>\nvar ROOMS='+js(rooms)+';\nvar PDFS='+js(pdfs)+';\n'+
+ '(function(){var bar=document.getElementById("bar"),fr=document.getElementById("fr"),msg=document.getElementById("msg");'+
+ 'function fit(){fr.style.top=bar.offsetHeight+"px";fr.style.height=(innerHeight-bar.offsetHeight)+"px"}'+
+ 'function show(i){[].forEach.call(bar.querySelectorAll(".r"),function(b,j){b.className="r"+(i===j?" on":"")});'+
+ 'msg.style.display="none";fr.removeAttribute("src");fr.srcdoc=ROOMS[i].html;try{history.replaceState(null,"","#"+i)}catch(e){}}'+
+ 'function pdf(p){var bin=atob(p.b64),a=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);'+
+ 'var u=URL.createObjectURL(new Blob([a],{type:"application/pdf"}));var w=window.open(u,"_blank");if(!w)location.href=u}'+
+ 'ROOMS.forEach(function(r,i){var b=document.createElement("button");b.className="r";b.textContent=r.name;b.onclick=function(){show(i)};bar.appendChild(b)});'+
+ 'PDFS.forEach(function(p){var b=document.createElement("button");b.className="pdf";b.textContent="📄 "+p.name;b.onclick=function(){pdf(p)};bar.appendChild(b)});'+
+ 'addEventListener("resize",fit);fit();var h=parseInt(location.hash.slice(1),10);show(h>=0&&h<ROOMS.length?h:0)})();\n'+
+ '<\/script></body></html>';
+}
+
+/* ---------- страница сборки ---------- */
+var $=function(i){return document.getElementById(i)},result=null;
+function clean(n){return n.replace(/\.[^.]+$/,'').trim()}
+function readText(f){return new Promise(function(ok,bad){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=bad;r.readAsText(f,'utf-8')})}
+function readB64(f){return new Promise(function(ok,bad){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=bad;r.readAsDataURL(f)})}
+function files(){return[].slice.call($('f').files).sort(function(a,b){return a.name.localeCompare(b.name,'ru')})}
+function check(){$('go').disabled=!($('f').files.length&&$('name').value.trim())}
+$('f').onchange=function(){
+ $('list').innerHTML=files().map(function(f){return'<li>'+clean(f.name).replace(/</g,'&lt;')+(/\.pdf$/i.test(f.name)?' (PDF)':'')+'</li>'}).join('');
+ $('out').hidden=true;check()};
+$('name').oninput=check;
+$('go').onclick=function(){
+ var name=$('name').value.trim(),fs=files(),btn=this;btn.disabled=true;btn.textContent='Собираю…';
+ Promise.all(fs.map(function(f){return/\.pdf$/i.test(f.name)?readB64(f).then(function(b){return{pdf:1,name:clean(f.name),b64:b}}):readText(f).then(function(t){return{name:clean(f.name),html:t}})}))
+ .then(function(items){
+  var rooms=items.filter(function(x){return!x.pdf}),pdfs=items.filter(function(x){return x.pdf});
+  if(!rooms.length)throw'Нет ни одной комнаты (.html)';
+  var html=buildOrder(name,rooms,pdfs),fname=name.replace(/[\/\\:*?"<>|]/g,' ').trim()+'.html';
+  result=new File([html],fname,{type:'text/html'});
+  var dl=$('dl');if(dl.href)URL.revokeObjectURL(dl.href);dl.href=URL.createObjectURL(result);dl.download=fname;
+  $('st').textContent='Готово: «'+fname+'», '+(result.size/1048576).toFixed(1)+' МБ, комнат: '+rooms.length+(pdfs.length?', PDF: '+pdfs.length:'');
+  $('share').hidden=!(navigator.canShare&&navigator.canShare({files:[result]}));
+  $('out').hidden=false;
+ }).catch(function(e){alert('Не получилось: '+e)})
+ .then(function(){btn.textContent='Собрать файл';check()});
+};
+$('share').onclick=function(){navigator.share({files:[result],title:result.name}).catch(function(){})};
+</script>
+</body></html>
