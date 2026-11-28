@@ -51,7 +51,6 @@ function group(paths){
 function load(){
  var KEY='orders-cache',cache=null;
  try{cache=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- if(cache&&Date.now()-cache.t<5*60e3)return Promise.resolve(cache.p);
  return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/git/trees/'+BRANCH+'?recursive=1')
   .then(function(r){if(!r.ok)throw r.status;return r.json()})
   .then(function(j){var p=j.tree.filter(function(x){return x.type==='blob'}).map(function(x){return x.path});
