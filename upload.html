@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Загрузка заказа</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#a9b4c2;color:#1d2634;font:16px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 14px 40px}
+main{width:100%;max-width:480px}
+h1{font-size:24px;margin:0 0 14px}
+.box{background:#e4e9f0;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(30,40,55,.12)}
+label{display:block;font-weight:600;margin-bottom:8px}
+select,input[type=text],input[type=password]{width:100%;padding:12px;border:0;border-radius:12px;font:inherit;background:#fff}
+input[type=file]{width:100%;font:inherit}
+.hint{font-size:13px;color:#586578;margin-top:6px}
+button{width:100%;padding:15px;border:0;border-radius:14px;font:inherit;font-weight:700;background:#3b5272;color:#fff}
+button:disabled{opacity:.5}
+.sec{background:#d3dae5;color:#1d2634;font-weight:600;margin-top:8px}
+#files li{margin:2px 0}
+#st{white-space:pre-wrap}
+.ok{color:#1e6b34;font-weight:600}.err{color:#a3262a;font-weight:600}
+a{color:#3b5272}
+</style></head><body><main>
+<h1>Загрузить заказ</h1>
+
+<div class="box" id="tokBox" hidden>
+ <label>Ключ доступа GitHub</label>
+ <input type="password" id="tok" placeholder="github_pat_…" autocomplete="off">
+ <div class="hint">Вводится один раз и хранится только на этом телефоне.</div>
+ <button class="sec" id="tokSave">Сохранить ключ</button>
+</div>
+
+<div id="main" hidden>
+ <div class="box">
+  <label>ЖК / заказ</label>
+  <select id="ord"><option value="">Загрузка списка…</option></select>
+  <input type="text" id="newOrd" placeholder="Название нового заказа, например: ЖК Хайвил кв 45" style="margin-top:8px" hidden>
+ </div>
+ <div class="box">
+  <label>Файлы (комнаты .html и детали .pdf)</label>
+  <input type="file" id="f" multiple accept=".html,.htm,.pdf,text/html,application/pdf">
+  <ul id="files" class="hint"></ul>
+  <div class="hint">Файл с таким же названием заменит старый. Ссылка для сборщика не меняется.</div>
+ </div>
+ <button id="go" disabled>Загрузить</button>
+ <div class="box" style="margin-top:12px" id="stBox" hidden><div id="st"></div></div>
+ <button class="sec" id="share" hidden>Отправить ссылку сборщику</button>
+ <p class="hint" style="margin-top:20px"><a href="./">Открыть сайт заказов</a> · <a href="#" id="tokReset">Сменить ключ</a></p>
+</div>
+
+<script>
+var OWNER='sula-cad',REPO='sula-cad',BRANCH='main',API='https://api.github.com/repos/'+OWNER+'/'+REPO;
+var NEW='__new__',$=function(i){return document.getElementById(i)},token='',lastLink='';
+try{token=localStorage.getItem('gh-token')||''}catch(e){}
+
+function gh(path,opt){opt=opt||{};
+ return fetch(API+path,{method:opt.method||'GET',headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw{status:r.status,msg:j.message};return j})})}
+function say(t,cls){$('stBox').hidden=false;$('st').innerHTML='<span class="'+(cls||'')+'">'+t+'</span>'}
+function clean(n){return n.replace(/\s+(\.[^.]+)$/,'$1').trim()}            // «Спальня .html» → «Спальня.html»
+function b64(file){return new Promise(function(ok,bad){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=bad;r.readAsDataURL(file)})}
+
+function start(){
+ if(!token){$('tokBox').hidden=false;$('main').hidden=true;return}
+ $('tokBox').hidden=true;$('main').hidden=false;
+ gh('/git/trees/'+BRANCH+'?recursive=1').then(function(j){
+  var dirs={};j.tree.forEach(function(x){if(x.type==='tree'&&x.path.indexOf('/')<0)dirs[x.path]=1});
+  var names=Object.keys(dirs).sort(function(a,b){return a.localeCompare(b,'ru',{numeric:true})});
+  var s=$('ord');s.innerHTML='<option value="'+NEW+'">＋ Новый заказ</option>'+names.map(function(n){return'<option>'+n.replace(/</g,'&lt;')+'</option>'}).join('');
+  if(names.length)s.value=names[0];s.onchange();check();
+ }).catch(function(e){
+  if(e.status===401||e.status===403||e.status===404){say('Ключ не подходит. Введите его заново.','err');resetTok()}
+  else say('Нет связи с GitHub. Проверьте интернет.','err')});
+}
+function resetTok(){try{localStorage.removeItem('gh-token')}catch(e){}token='';$('tokBox').hidden=false;$('main').hidden=true}
+$('tokSave').onclick=function(){token=$('tok').value.trim();if(!token)return;try{localStorage.setItem('gh-token',token)}catch(e){}$('tok').value='';start()};
+$('tokReset').onclick=function(e){e.preventDefault();resetTok()};
+$('ord').onchange=function(){$('newOrd').hidden=this.value!==NEW;check()};
+$('newOrd').oninput=check;
+$('f').onchange=function(){$('files').innerHTML=[].map.call(this.files,function(f){return'<li>'+clean(f.name).replace(/</g,'&lt;')+' — '+(f.size/1048576).toFixed(1)+' МБ</li>'}).join('');check()};
+function orderName(){var v=$('ord').value;return(v===NEW?$('newOrd').value:v).replace(/[\/\\]/g,' ').replace(/\s+/g,' ').trim()}
+function check(){$('go').disabled=!($('f').files.length&&orderName())}
+
+$('go').onclick=function(){
+ var dir=orderName(),files=[].slice.call($('f').files),btn=this;
+ if(!dir||!files.length)return;
+ btn.disabled=true;$('share').hidden=true;
+ var head,n=0;
+ say('Отправляю файлы… 0 из '+files.length);
+ gh('/git/ref/heads/'+BRANCH).then(function(r){head=r.object.sha;
+  return Promise.all(files.map(function(f){return b64(f).then(function(c){
+   return gh('/git/blobs',{method:'POST',body:{content:c,encoding:'base64'}})}).then(function(b){
+   say('Отправляю файлы… '+(++n)+' из '+files.length);
+   return{path:dir+'/'+clean(f.name),mode:'100644',type:'blob',sha:b.sha}})}))
+ }).then(function(tree){say('Сохраняю…');
+  return gh('/git/commits/'+head).then(function(c){return gh('/git/trees',{method:'POST',body:{base_tree:c.tree.sha,tree:tree}})})
+ }).then(function(t){return gh('/git/commits',{method:'POST',body:{message:'Заказ: '+dir,tree:t.sha,parents:[head]}})
+ }).then(function(c){return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:{sha:c.sha}})
+ }).then(function(){
+  lastLink=location.href.replace(/upload\.html.*$/,'')+'#'+encodeURIComponent(dir);
+  say('Готово! Через 1–2 минуты изменения появятся на сайте.\n\n<a href="'+lastLink+'">Открыть заказ</a>','ok');
+  $('share').hidden=false;$('f').value='';$('files').innerHTML='';btn.disabled=true;
+  if($('ord').value===NEW)start();
+ }).catch(function(e){btn.disabled=false;
+  say(e&&e.status===401?'Ключ не подходит или истёк. Нажмите «Сменить ключ».':e&&e.status===409?'Сайт только что обновлялся. Нажмите «Загрузить» ещё раз.':'Не получилось: '+((e&&e.msg)||'нет связи')+'. Попробуйте ещё раз.','err')});
+};
+$('share').onclick=function(){var u=lastLink,b=this;
+ if(navigator.share)navigator.share({url:u}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='Ссылка скопирована'});
+ else prompt('Ссылка:',u)};
+start();
+</script>
+</body></html>
