@@ -29,7 +29,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Камера нужна, чтобы фотографировать стены для замера.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Микрофон нужен только при съёмке видео системной камерой.</string>
+	<string>Микрофон нужен для голосовых заметок на фото.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Нужно, чтобы сохранять фото с размерами.</string>
 	<key>UIApplicationSceneManifest</key>

@@ -9,7 +9,7 @@ final class Store {
     init() {
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         root = documents.appendingPathComponent("data", isDirectory: true)
-        for name in ["projects", "photos", "blobs"] {
+        for name in ["projects", "photos", "blobs", "audio"] {
             try? FileManager.default.createDirectory(at: root.appendingPathComponent(name, isDirectory: true),
                                        withIntermediateDirectories: true)
         }
@@ -19,12 +19,12 @@ final class Store {
         DispatchQueue.main.async(execute: work)
     }
 
-    private func path(_ folder: String, _ key: String) -> URL? {
+    func path(_ folder: String, _ key: String) -> URL? {
         let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789")
-        guard ["projects", "photos", "blobs"].contains(folder), !key.isEmpty,
+        guard ["projects", "photos", "blobs", "audio"].contains(folder), !key.isEmpty,
               key.unicodeScalars.allSatisfy({ allowed.contains($0) }) else { return nil }
         return root.appendingPathComponent(folder, isDirectory: true)
-            .appendingPathComponent(key + (folder == "blobs" ? ".jpg" : ".json"))
+            .appendingPathComponent(key + (folder == "blobs" ? ".jpg" : folder == "audio" ? ".m4a" : ".json"))
     }
 
     func put(_ folder: String, _ key: String, _ value: String, done: @escaping (Bool) -> Void) {
@@ -43,9 +43,9 @@ final class Store {
         }
     }
 
-    func get(_ key: String, done: @escaping (String?) -> Void) {
+    func get(_ folder: String, _ key: String, done: @escaping (String?) -> Void) {
         queue.async {
-            guard let url = self.path("blobs", key), let data = try? Data(contentsOf: url) else {
+            guard let url = self.path(folder, key), let data = try? Data(contentsOf: url) else {
                 self.main { done(nil) }
                 return
             }

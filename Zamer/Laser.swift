@@ -4,10 +4,11 @@ import Foundation
 /// Связь с дальномером Bosch GLM 50-27 C / CG по Bluetooth LE.
 /// Протокол Bosch не публикует. Адреса и команда взяты из открытых проектов:
 /// после команды C0 55 02 01 00 1A прибор сам присылает каждый замер,
-/// кадр начинается с C0 55 10 06, расстояние в метрах лежит в байтах 7-10 (Float32 LE).
+/// кадр начинается с C0 55 10 (обычно дальше 06), расстояние в метрах лежит в байтах 7-10 (Float32 LE).
 final class Laser: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var onState: ((String, Bool) -> Void)?
-    var onMeasure: ((Double) -> Void)?
+    /// Миллиметры, край прибора (0 передний, 1 штатив, 2 задний) и признак обычной длины.
+    var onMeasure: ((Double, Int, Bool) -> Void)?
 
     private let service = CBUUID(string: "02A6C0D0-0451-4000-B000-FB3210111989")
     private let channel = CBUUID(string: "02A6C0D1-0451-4000-B000-FB3210111989")
@@ -148,11 +149,16 @@ final class Laser: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard let data = characteristic.value else { return }
-        if let mm = Laser.millimetres([UInt8](data)) { onMeasure?(mm) }
+        let bytes = [UInt8](data)
+        if let mm = Laser.millimetres(bytes) {
+            // Байт 3: младшие два бита край прибора, остальные режим (1 = обычная длина).
+            // Bosch это не описывает, поэтому край можно задать и вручную.
+            onMeasure?(mm, Int(bytes[3] & 3), bytes[3] >> 2 == 1)
+        }
     }
 
     static func millimetres(_ b: [UInt8]) -> Double? {
-        guard b.count >= 11, b[0] == 0xC0, b[1] == 0x55, b[2] == 0x10, b[3] == 0x06 else { return nil }
+        guard b.count >= 11, b[0] == 0xC0, b[1] == 0x55, b[2] == 0x10 else { return nil }
         var bits: UInt32 = 0
         for i in 0..<4 { bits |= UInt32(b[7 + i]) << UInt32(8 * i) }
         let metres = Double(Float(bitPattern: bits))

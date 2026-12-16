@@ -28,6 +28,7 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKNavigati
     private var web: WKWebView!
     private let store = Store()
     private let laser = Laser()
+    private let voice = Voice()
 
     override var preferredStatusBarStyle: UIStatusBarStyle { return .lightContent }
 
@@ -48,8 +49,8 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKNavigati
         laser.onState = { [weak self] text, ready in
             self?.call("__laser", [text, ready])
         }
-        laser.onMeasure = { [weak self] mm in
-            self?.call("__measure", [mm])
+        laser.onMeasure = { [weak self] mm, edge, isLength in
+            self?.call("__measure", [mm, edge, isLength])
         }
         loadPage()
     }
@@ -89,7 +90,7 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKNavigati
         case "put":
             store.put(folder, key, value) { self.reply(id, $0, "") }
         case "get":
-            store.get(key) { self.reply(id, $0 != nil, $0 ?? "") }
+            store.get("blobs", key) { self.reply(id, $0 != nil, $0 ?? "") }
         case "all":
             store.all(folder) { self.reply(id, true, $0) }
         case "rm":
@@ -98,7 +99,22 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKNavigati
             UIPasteboard.general.string = value
             reply(id, true, "")
         case "share":
-            share(name: key, base64: value) { self.reply(id, $0, "") }
+            share([(key, value)]) { self.reply(id, $0, "") }
+        case "shareMany":
+            let list = m["files"] as? [[String: Any]] ?? []
+            share(list.map { ($0["n"] as? String ?? "", $0["v"] as? String ?? "") }) { self.reply(id, $0, "") }
+        case "rec":
+            guard let url = store.path("audio", key) else {
+                reply(id, false, "")
+                return
+            }
+            voice.record(to: url) { self.reply(id, $0, "") }
+        case "recStop":
+            reply(id, voice.stop(), "")
+        case "play":
+            reply(id, store.path("audio", key).map { voice.play($0) } ?? false, "")
+        case "voice":
+            store.get("audio", key) { self.reply(id, $0 != nil, $0 ?? "") }
         case "laser":
             laser.start()
             reply(id, true, "")
@@ -113,15 +129,26 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKNavigati
         }
     }
 
-    private func share(name: String, base64: String, done: @escaping (Bool) -> Void) {
-        let safe = name.replacingOccurrences(of: "/", with: " ")
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(safe)
-        guard !safe.isEmpty, let data = Data(base64Encoded: base64),
-              (try? data.write(to: url, options: .atomic)) != nil else {
+    private func share(_ items: [(String, String)], done: @escaping (Bool) -> Void) {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var urls: [URL] = []
+        for (name, base64) in items {
+            let safe = name.replacingOccurrences(of: "/", with: " ")
+            let url = folder.appendingPathComponent(safe)
+            guard !safe.isEmpty, let data = Data(base64Encoded: base64) else { continue }
+            do {
+                try data.write(to: url, options: .atomic)
+                urls.append(url)
+            } catch {
+                continue
+            }
+        }
+        guard !urls.isEmpty, urls.count == items.count else {
             done(false)
             return
         }
-        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        let sheet = UIActivityViewController(activityItems: urls, applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = view
         present(sheet, animated: true) { done(true) }
     }
