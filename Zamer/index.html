@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Замер мебельщика</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#14201f;--mut:#55625f;--line:#d9dfdd;--soft:#eef3f2;--top:#0b5560;--acc:#ff6a13;--act:#0b5560;--onact:#fff;--bad:#b3261e}@media(prefers-color-scheme:dark){:root{--bg:#0d1516;--ink:#eef4f3;--mut:#a3b3b0;--line:#2b3a3a;--soft:#182425;--act:#7fd0da;--onact:#06272c;--bad:#ff9a90}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Golos Text",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.pri{background:var(--act);color:var(--onact)}button.del{background:none;color:var(--bad)}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px}
+label{display:block;font-size:14px;color:var(--mut)}label input,label textarea{margin-top:4px;color:var(--ink)}
+h1,h2,p{margin:0}h1{font-size:32px;line-height:1.05;font-weight:700;overflow-wrap:anywhere}h2{font-size:20px;line-height:1.2}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#page{min-height:100%;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.top{background:var(--top);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,calc((100vw - 1040px)/2)) 22px}
+.top .row{min-height:44px;margin-bottom:10px}.top p{margin-top:6px;opacity:.9}.top button{background:#ffffff24;color:#fff}.top button.main{background:var(--acc);color:#1d0d00}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row .sp{flex:1}
+.in{padding:22px max(16px,calc((100vw - 1040px)/2)) 0}.in>.row{margin-bottom:12px}
+#stat{font-size:14px}
+.prj{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 28px}
+.prj button{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:none;padding:12px 0;border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
+.prj img,.prj .no{width:96px;height:72px;object-fit:cover;border-radius:8px;background:var(--soft)}
+b{font-weight:600;overflow-wrap:anywhere}small{display:block;font-size:14px;color:var(--mut);overflow-wrap:anywhere}small.w{color:var(--bad)}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.ph button{background:none;padding:0;text-align:left;font-weight:400}.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--soft);border-radius:10px;margin-bottom:6px}
+.ang>button{display:flex;width:100%;gap:14px;align-items:center;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;text-align:left;font-weight:400}.ang strong{font-size:22px;min-width:88px}
+.empty svg{display:block;width:100%;max-width:640px;margin:0 auto 18px;border-radius:14px}.empty{max-width:640px;margin:auto}
+</style>
+<main id="page"></main>
+<style>
+#ed{position:fixed;inset:0;background:#101616;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);z-index:5;-webkit-user-select:none;user-select:none}
+#ed button{background:none;color:#fff;padding:0 10px}
+.eb{display:flex;align-items:center;height:52px}.eb #enm{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cv{flex:1;min-height:0;width:100%;display:block;touch-action:none;-webkit-touch-callout:none}
+#kinds{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+#kinds button{flex:none;display:flex;align-items:center;gap:8px;border-radius:22px;padding:0 14px 0 6px;background:#26302f;font-weight:500}#kinds button[aria-pressed=true]{background:#fff;color:#111}
+.kd{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.kd svg{width:20px;height:20px}
+#tools{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #2b3636}
+#ed #tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;border-radius:0;font-size:13px;padding:0;color:#c3cecc}#ed #tools button[aria-pressed=true]{color:#fff;background:#0b5560}
+</style>
+<section id="ed" hidden>
+<div class="eb"><button id="eback" aria-label="К объекту"></button><button id="enm"></button><button id="etp" aria-label="Шаблоны и оформление"></button><button id="eun" aria-label="Отменить"></button><button id="ere" aria-label="Вернуть"></button><button id="eex" aria-label="Выгрузить фото с размерами"></button></div>
+<canvas id="cv" aria-label="Фото с размерами"></canvas>
+<div id="kinds" hidden></div><div id="tools"></div>
+</section>
+<style>
+#bk{position:fixed;inset:0;z-index:8;background:#0007}#bk.cl{background:none}
+#sh{position:fixed;z-index:9;left:0;right:0;bottom:0;max-width:560px;margin:auto;max-height:82%;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px #0005;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+#sh .hd{display:flex;align-items:center;gap:8px}#sh .hd h2{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.num{font-size:24px;font-weight:600;padding:6px 12px}.num.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}.chips button{flex:none;font-weight:500;min-height:40px;padding:0 12px}.chips [aria-pressed=true],.seg [aria-pressed=true]{background:var(--act);color:var(--onact)}
+.seg{display:flex;gap:4px}.seg button{flex:1;padding:0 6px;font-size:15px;min-height:42px}
+.num:focus-visible{outline:0}.pad{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px));background:var(--bg);padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-10px - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pad button{font-size:22px;min-height:48px;padding:0}.pad .ok{grid-row:span 2;font-size:16px}#sh.nat .pad{grid-template-columns:1fr 1fr}#sh.nat .pad button:not([data-k=kb]):not(.ok){display:none}#sh.nat .pad .ok{grid-row:auto}ol{margin:0;padding-left:22px}li{margin-bottom:8px}
+.sw{width:44px;padding:0;border:3px solid transparent;background-clip:padding-box;border-radius:50%}.sw[aria-pressed=true]{border-color:var(--ink)}
+.tp{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}.tp button:first-child{flex:1;text-align:left;font-weight:500}.ck{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px}.ck input{width:24px;min-height:24px;margin:0;accent-color:var(--acc)}input[type=range]{padding:0;border:0;accent-color:var(--acc)}#spv{width:100%;border-radius:10px;display:block}
+.hint{font-size:14px;color:var(--mut);min-height:20px}.res{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.res strong{display:block;font-size:34px;line-height:1.1}.res svg{width:100%}
+#ts{position:fixed;z-index:20;left:16px;right:16px;top:calc(58px + env(safe-area-inset-top,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#14201f;color:#fff;border:1px solid #475;padding:10px 16px;border-radius:12px;pointer-events:none}
+#big{position:fixed;inset:0;z-index:15;background:#000;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 20px;color:#fff;text-align:center}#big img{flex:1;min-height:0;object-fit:contain;max-width:100%}
+</style>
+<div id="bk" hidden></div><div id="sh" role="dialog" hidden></div>
+<div id="big" hidden><button id="bigx">Закрыть</button><img id="bigi" alt="Фото с размерами"><p>Удерживайте фото пальцем, чтобы сохранить</p></div>
+<div id="ts" role="status" hidden></div>
+<input type="file" id="cam" accept="image/*" multiple hidden>
+<script>
+{
+const ds=(a,b,c,d)=>Math.hypot(a-c,b-d);const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('zm_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('zm_'+k,JSON.stringify(v))}catch{}}};
+const ic=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const I={back:'M15 5l-7 7 7 7',undo:'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-2',redo:'M15 7l5 5-5 5M20 12H9a5 5 0 000 10h2',out:'M12 15V3M7 8l5-5 5 5M5 14v6h14v-6',move:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',dim:'M3 5v14M21 5v14M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',util:'M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11.500v-5M9.500 9h5',rect:'M4 6h16v12H4z',ang:'M5 20V4M5 20h15M5 11a9 9 0 019 9',pen:'M4 20l1-5L16 4l4 4L9 19z',note:'M5 4h14v11l-5 5H5zM8 9h8M8 13h5'};
+// вид коммуникации: имя, цвет, значок
+const K={socket:['Розетка','#1f2937','M4 12a8 8 0 1016 0 8 8 0 10-16 0M9 12v.01M15 12v.01'],switch:['Выключатель','#5b4b8a','M5 4h14v16H5zM5 12h14M12 7v2'],cable:['Вывод кабеля','#7a3e9d','M13 3L6 13h5l-1 8 8-11h-6z'],cold:['ХВС','#0a66d6','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z'],hot:['ГВС','#d3222a','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11zM12 12v5'],sewer:['Канализация','#7a4a24','M4 5h7v6a3 3 0 003 3h6v6h-8a8 8 0 01-8-8z'],gas:['Газ','#a87400','M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-6 2 1 3 2 3 4 1-2 2-5 1-9z'],vent:['Вытяжка','#3f6b78','M4 4h16v16H4zM4 9h16M4 14h16'],rad:['Батарея','#a8431c','M4 6h16M4 18h16M6 4v16M10 4v16M14 4v16M18 4v16'],other:['Другое','#4d5654','M6 12v.01M12 12v.01M18 12v.01']};
+const kd=k=>`<span class="kd" style="background:${K[k][1]}">${ic(K[k][2])}</span>`;
+const COL=['#ff6a13','#e0218a','#0a66d6','#178a3a','#111111'];
+const DL=['Ширина стены','Высота','Ниша','Проём','Окно','Дверь','От угла','От пола','Простенок','Глубина','Плинтус'];
+const PL=['Стена слева','Стена прямо','Стена справа','Окно','Потолок','Пол'];
+let T;function toast(s){$('ts').textContent=s;$('ts').hidden=false;clearTimeout(T);T=setTimeout(()=>$('ts').hidden=true,2800)}
+
+// ---- хранение: файлы в памяти iPhone
+const S={projects:{},photos:{}},wait={};let seq=0,err='',lz=['',false];
+const B=(op,o={})=>new Promise((a,b)=>{const id=++seq;wait[id]=[a,b];window.webkit.messageHandlers.zamer.postMessage({id,op,...o})});
+window.__reply=(id,ok,v)=>{const w=wait[id];delete wait[id];w&&w[ok?0:1](v)};
+const b64=b=>new Promise((a,j)=>{const r=new FileReader();r.onload=()=>a(r.result.split(',')[1]);r.onerror=j;r.readAsDataURL(b)});
+const put=async(s,k,v)=>{try{await B('put',{s,k,v:s=='blobs'?await b64(v):JSON.stringify(v)});err='';stat();return true}catch{err='Не удалось сохранить. Проверьте свободное место на iPhone';stat();return false}};
+const rm=(s,k)=>B('rm',{s,k}).catch(()=>{});
+const getBlob=async p=>{const t=atob(await B('get',{k:p.id})),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return new Blob([u],{type:'image/jpeg'})};
+const wt={};
+function save(s,o){o.u=Date.now();clearTimeout(wt[o.id]);wt[o.id]=setTimeout(()=>{delete wt[o.id];delete pend[o.id];put(s,o.id,o)},250);pend[o.id]=[s,o]}
+const pend={};const flush=()=>{for(const k in pend){put(pend[k][0],k,pend[k][1]);delete pend[k]}};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+function stat(){const e=$('stat');if(e)e.textContent=err||(lz[1]?'Дальномер подключён':'Сохранено на iPhone')}
+
+// ---- числа: мм; рулетка может прислать «2.345 m»
+function num(t){t=String(t).toLowerCase().replace(/\s/g,'').replace(',','.');const m=t.match(/^(\d*\.?\d+|\d+\.)([a-zа-я]*)/);if(!m)return null;let v=parseFloat(m[1]);const u=m[2],dec=(m[1].split('.')[1]||'').length;
+ if(/^(mm|мм)/.test(u));else if(/^(cm|см)/.test(u))v*=10;else if(/^(m|м)/.test(u)||(dec>=2&&v<100))v*=1000;return Math.round(v*10)/10}
+const N=v=>v==null?'?':String(v).replace('.',',');
+const day=t=>new Date(t).toLocaleDateString('ru-RU');
+const live=s=>Object.values(S[s]).filter(o=>!o.del&&!o.cfg);
+const phs=pid=>live('photos').filter(p=>p.pid==pid).sort((a,b)=>a.c-b.c);
+const pname=p=>p.name||'Без названия',fname=(p)=>p.name||'Фото '+(phs(p.pid).indexOf(p)+1);
+const noV=m=>m.t=='dim'||m.t=='ang'?m.v==null:m.t=='rect'?m.w==null||m.h==null:m.t=='util'&&(m.h==null||m.x0==null);const miss=p=>p.marks.filter(noV).length;
+const ut=m=>K[m.k][0]+(m.n>1?' ×'+m.n:'');
+const uv=m=>[m.h!=null&&'пол '+N(m.h),m.x0!=null&&(m.cr=='r'?'прав.':'лев.')+' угол '+N(m.x0)].filter(Boolean).join(' · ');
+
+// ---- угол
+function ang(g){const{a,b,c}=g;if(!a||!b||!c)return null;const q=(a*a+b*b-c*c)/(2*a*b);if(Math.abs(q)>=1)return{bad:1};const d=Math.acos(q)*180/Math.PI;return{d,q,off:L=>Math.abs(q*L),e:c/(a*b*Math.sqrt(1-q*q))*1000}}
+const angT=r=>Math.abs(r.q)<.0005?'прямой':r.d>90?'тупой, развёрнут':'острый, завален внутрь';
+const f1=v=>v.toFixed(1).replace('.',',');
+
+// ---- сводка
+function summary(pr){const o=['ЗАМЕР: '+pname(pr)];if(pr.addr)o.push('Адрес: '+pr.addr);if(pr.cl)o.push('Клиент: '+pr.cl);o.push('Дата: '+day(pr.c),'Все размеры в мм');if(pr.note)o.push('','Заметка: '+pr.note);
+ phs(pr.id).forEach((p,i)=>{o.push('',`${i+1}. ${fname(p)}`);if(p.note)o.push('  '+p.note);let k=0;
+ p.marks.filter(m=>m.t=='dim').forEach(m=>{k++;o.push(`  – ${m.l||'Размер '+k}: ${m.v==null?(est(p,m)?'≈ '+est(p,m)+' (расчёт по фото)':'не указан'):N(m.v)}`)});
+ p.marks.filter(m=>m.t=='rect').forEach((m,i)=>o.push(`  – ${m.l||'Рамка '+(i+1)}: ${m.w==null&&m.h==null&&est(p,m)?'≈ '+est(p,m)+' (расчёт по фото)':N(m.w)+' × '+N(m.h)} (ширина × высота)`));p.marks.filter(m=>m.t=='ang').forEach((m,i)=>o.push(`  – ${m.l||'Угол '+(i+1)}: ${val(p,m)}${m.v==null&&est(p,m)?' (расчёт по фото)':''}`));
+ p.marks.filter(m=>m.t=='util').forEach(m=>o.push(`  – ${ut(m)}: от пола ${m.h==null?'не указано':N(m.h)}, от ${m.cr=='r'?'правого':'левого'} угла ${m.x0==null?'не указано':N(m.x0)} (${m.r=='e'?'до низа и ближнего края':'до центра'})${m.s?', '+m.s:''}`));
+ p.marks.filter(m=>m.t=='note'&&m.s).forEach(m=>o.push('  – Заметка: '+m.s))});
+ if(pr.ang?.length){o.push('','УГЛЫ');pr.ang.forEach((g,i)=>{const r=ang(g);o.push(`  – ${g.name||'Угол '+(i+1)}: `+(r&&!r.bad?`${f1(r.d)}°, ${angT(r)}, ${f1(r.off(1000))} мм на метр${g.L?`, ${f1(r.off(g.L))} мм на ${N(g.L)}`:''} (${N(g.a)}/${N(g.b)}/${N(g.c)})`:'не измерен'))})}
+ return o.join('\n')}
+
+// ---- страницы
+let R=ls.get('route',{v:'home'});const go=r=>{R=r;ls.set('route',r);render();scrollTo(0,0)};
+const WALL=`<svg viewBox="0 0 640 330" role="img" aria-label="Пример стены с размерами"><path fill="#d9e4e1" d="M0 0h640v270H0z"/><path fill="#b98a5c" d="M0 270h640v60H0z"/><path fill="#fff" d="M0 260h640v12H0z"/><path fill="#8fc4d8" stroke="#fff" stroke-width="10" d="M380 60h160v130H380zM460 60v130"/><g fill="none" stroke="#ff6a13" stroke-width="4"><path d="M30 34h580M30 22v24M610 22v24M120 180v80M108 180h24M108 260h24"/></g><g font-family="Golos Text,sans-serif" font-weight="700" font-size="22" text-anchor="middle"><path fill="#ff6a13" d="M278 16h84v36h-84zM92 204h56v34H92z"/><text x="320" y="42" fill="#1d0d00">3480</text><text x="120" y="229" fill="#1d0d00">300</text><circle cx="120" cy="166" r="18" fill="#1f2937" stroke="#fff" stroke-width="3"/><circle cx="113" cy="166" r="3" fill="#fff"/><circle cx="127" cy="166" r="3" fill="#fff"/><circle cx="240" cy="190" r="18" fill="#0a66d6" stroke="#fff" stroke-width="3"/><circle cx="290" cy="190" r="18" fill="#d3222a" stroke="#fff" stroke-width="3"/><g font-size="17" fill="#14201f"><text x="184" y="160">Розетка</text><text x="238" y="230">ХВС</text><text x="292" y="230">ГВС</text></g></g></svg>`;
+function render(){const pr=R.pid&&S.projects[R.pid];if(R.v!='home'&&(!pr||pr.del))R={v:'home'};
+ if(R.v=='home'){const L=live('projects').sort((a,b)=>b.u-a.u),q=(R.q||'').toLowerCase();
+ $('page').innerHTML=`<div class="top"><div class="row"><span id="stat" role="status"></span></div><h1>Объекты</h1><div class="row" style="margin:16px 0 0"><button class="main" data-a="newp">Новый объект</button><button data-a="quick">Проверить угол</button><button data-a="bosch">Дальномер</button></div></div><div class="in">${L.length>5?`<input id="q" placeholder="Поиск по названию, адресу, клиенту" value="${esc(R.q)}" style="margin-bottom:8px">`:''}${L.length?`<div class="prj" id="pl"></div>`:`<div class="empty">${WALL}<h2>Создайте первый объект</h2><p style="margin-top:6px">Внутри него будут фото стен с размерами, коммуникации, заметки и проверка углов.</p></div>`}</div>`;
+ const list=()=>{const f=L.filter(p=>!q2||[p.name,p.addr,p.cl].join(' ').toLowerCase().includes(q2));$('pl').innerHTML=f.map(p=>{const h=phs(p.id),t=h[0]?.th;return`<button data-a="open" data-i="${p.id}">${t?`<img alt="" src="${esc(t)}">`:'<span class="no"></span>'}<span><b>${esc(pname(p))}</b><small>${esc([p.addr,p.cl].filter(Boolean).join(', ')||day(p.c))}</small><small>${h.length?'Фото: '+h.length:'Нет фото'}</small></span></button>`}).join('')||'<p>Ничего не найдено.</p>'};let q2=q;
+ if(L.length)list();if($('q'))$('q').oninput=e=>{R.q=e.target.value;q2=R.q.toLowerCase();list()}}
+ else{const h=phs(pr.id);
+ $('page').innerHTML=`<div class="top"><div class="row"><button data-a="home" aria-label="К списку объектов" style="padding:0 10px">${ic(I.back)}</button><span id="stat" role="status"></span></div><h1>${esc(pname(pr))}</h1><p>${esc([pr.addr,pr.cl].filter(Boolean).join(', ')||day(pr.c))}</p>${pr.note?`<p style="white-space:pre-wrap">${esc(pr.note)}</p>`:''}<div class="row" style="margin:16px 0 0"><button class="main" data-a="shoot">Снять или добавить фото</button><button data-a="editp">Изменить</button><button data-a="bosch">Дальномер</button></div></div>
+ <div class="in"><div class="row"><h2>Фото</h2><span class="sp"></span><button data-a="sheet">Чистый лист</button></div><div class="ph">${h.map(p=>{const n=miss(p);return`<button data-a="photo" data-i="${p.id}"><img alt="" src="${esc(p.th)}"><b>${esc(fname(p))}</b><small>Отметок: ${p.marks.length}</small>${n?`<small class="w">Без цифр: ${n}</small>`:''}</button>`}).join('')||'<p>Фото пока нет.</p>'}</div></div>
+ <div class="in ang"><div class="row"><h2>Углы</h2><span class="sp"></span><button data-a="newg">Добавить угол</button></div>${(pr.ang||[]).map((g,i)=>{const r=ang(g);return`<button data-a="ang" data-i="${g.id}"><strong>${r&&!r.bad?f1(r.d)+'°':'—'}</strong><span><b>${esc(g.name||'Угол '+(i+1))}</b><small>${r&&!r.bad?angT(r)+', '+f1(r.off(1000))+' мм на метр':'Введите диагональ'}</small></span></button>`}).join('')||'<p>Отложите 400 и 300 мм от угла и измерьте диагональ: ровный угол даст 500.</p>'}</div>
+ <div class="in"><div class="row"><h2>Выгрузка</h2></div><div class="row"><button class="pri" data-a="sum">Сводка текстом</button><button data-a="zip" ${h.length?'':'disabled'}>Все фото архивом</button></div></div>`}
+ stat()}
+$('page').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=b.dataset.i,pr=S.projects[R.pid];({
+ newp(){const p={id:uid(),name:'',addr:'',cl:'',note:'',c:Date.now(),ang:[]};S.projects[p.id]=p;save('projects',p);go({v:'p',pid:p.id});editP(p,1)},
+ quick(){const g=ls.get('quick',{a:400,b:300,c:null});angSheet(g,()=>ls.set('quick',g))},
+ bosch(){boschS()},open(){go({v:'p',pid:i})},home(){go({v:'home'})},editp(){editP(pr)},shoot(){$('cam').click()},sheet(){blank(pr)},photo(){openEd(i)},
+ newg(){const g={id:uid(),name:'',a:400,b:300,c:null};(pr.ang||=[]).push(g);save('projects',pr);angSheet(g,()=>save('projects',pr),pr)},
+ ang(){const g=pr.ang.find(x=>x.id==i);angSheet(g,()=>save('projects',pr),pr)},
+ sum(){sumSheet(pr)},zip(){zipAll(pr,b)}})[b.dataset.a]()};
+
+// ---- нижняя панель и клавиатура
+let shClose=null,cur=null,fresh=false,nat=false;
+function sheet(html,o={}){$('sh').innerHTML=html;$('sh').hidden=false;$('sh').className=nat?'nat':'';$('sh').scrollTop=0;$('bk').hidden=false;$('bk').className=o.clear?'cl':'';shClose=o.close||null;cur=null;
+ $('sh').querySelectorAll('.num').forEach(n=>{n.setAttribute('inputmode',nat?'text':'none');n.autocomplete='off';n.onfocus=()=>{pick(n);n.select()};n.onclick=()=>{if(fresh)n.select()};n.oninput=()=>{fresh=false;o.num?.(n)};n.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();next()}}});
+ $('sh').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>hide());
+ $('sh').querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
+ const n=$(o.first)||null;if(n){pick(n);n.focus({preventScroll:true});n.select()}}
+function pick(n){cur=n;fresh=true;$('sh').querySelectorAll('.num').forEach(x=>x.classList.toggle('on',x==n));}
+function next(){const a=[...$('sh').querySelectorAll('.num')],i=a.indexOf(cur);const n=a.slice(i+1).find(x=>!x.value);if(n){pick(n);n.focus({preventScroll:true})}else{const w=ed?.walk,m=ed?.cm;hide();if(w&&ed){ed.walk=1;walk(m)}}}
+function key(k){if(!cur)cur=$('sh').querySelector('.num');if(!cur)return;if(k=='ok')return next();if(k=='kb'){if(lz[1])toast('Дальномер готов, делайте замер');else{toast('Ищу дальномер');B('laser')}return}
+ cur.value=k=='bs'?(fresh?'':cur.value.slice(0,-1)):(fresh?'':cur.value)+k;fresh=false;cur.dispatchEvent(new Event('input'))}
+document.addEventListener('keydown',e=>{if($('sh').hidden)return;if(e.key=='Escape')return hide();if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName)||!cur)return;if(/^[\d.,]$/.test(e.key)){e.preventDefault();key(e.key)}else if(/^[mм]$/i.test(e.key))key(e.key);else if(e.key=='Backspace')key('bs');else if(e.key=='Enter'&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();next()}});
+function hide(){if($('sh').hidden)return;if(ed)ed.walk=0;const f=shClose;shClose=null;document.activeElement?.blur?.();$('sh').hidden=$('bk').hidden=true;f?.();if(!ed&&$('sh').hidden)render()}
+$('bk').onclick=hide;
+const PAD=`<div class="pad">${['1','2','3','bs','4','5','6','kb','7','8','9','ok',',','0','000'].map(k=>`<button type="button" data-k="${k}" ${k=='ok'?'class="ok pri"':''} aria-label="${k=='bs'?'Стереть':k=='kb'?'Дальномер':k=='ok'?'Далее':k}">${k=='bs'?'⌫':k=='kb'?ic('M7 8h7v13H7zM10.500 8V2M6 4l1 1M15 4l-1 1M9.500 17h2'):k=='ok'?'Далее':k}</button>`).join('')}</div>`;
+const hd=(t,d)=>`<div class="hd"><h2>${t}</h2>${d?`<button class="del" id="sdel">Удалить</button>`:''}<button data-x>Готово</button></div>`;
+const del2=f=>{const b=$('sdel');if(b)b.onclick=()=>{if(b.dataset.y)f();else{b.dataset.y=1;b.textContent='Точно удалить?'}}};
+const bind=(id,o,k,f)=>{$(id).oninput=e=>{o[k]=e.target.value;f()}};
+function editP(p,nw){const s=()=>save('projects',p);sheet(hd(nw?'Новый объект':'Объект',1)+`<label>Название<input id="pn" value="${esc(p.name)}" placeholder="Кухня, ул. Абая 12"></label><label>Адрес<input id="pa" value="${esc(p.addr)}"></label><label>Клиент, телефон<input id="pc" value="${esc(p.cl)}"></label><label>Заметка<textarea id="pt" rows="3">${esc(p.note)}</textarea></label>`);
+ bind('pn',p,'name',s);bind('pa',p,'addr',s);bind('pc',p,'cl',s);bind('pt',p,'note',s);if(nw)$('pn').focus();
+ del2(()=>{for(const h of phs(p.id))kill(h);for(const k of['name','addr','cl','note'])p[k]='';p.ang=[];p.del=1;save('projects',p);hide();go({v:'home'})})}
+function kill(h){h.del=1;h.marks=[];h.th='';h.note=h.name='';rm('blobs',h.id);save('photos',h)}
+function angSheet(g,sv,pr){const n=$('sh');sheet(hd(pr?'Угол':'Проверка угла',!!pr)+`<div class="res"><svg id="gs" viewBox="0 0 120 100"></svg><div id="gr"></div></div>${pr?`<input id="gn" aria-label="Название угла" placeholder="Название: левый дальний" value="${esc(g.name)}">`:''}<div class="g3"><label>Стена 1<input class="num" id="ga" value="${g.a??''}"></label><label>Стена 2<input class="num" id="gb" value="${g.b??''}"></label><label>Диагональ<input class="num" id="gc" value="${g.c??''}"></label></div><div class="chips">${[[400,300],[800,600],[1200,900],[1600,1200]].map(x=>`<button data-p="${x}">${x.join(' / ')}</button>`).join('')}</div><label>Посчитать уход на длине, мм<input class="num" id="gL" value="${g.L??''}" placeholder="600"></label>`+PAD,{first:'gc',num:e=>{g[{ga:'a',gb:'b',gc:'c',gL:'L'}[e.id]]=num(e.value);sv();calc()},close:()=>{}});
+ const calc=()=>{const r=ang(g);let h;if(!r)h=`<p>Отложите ${N(g.a)} и ${N(g.b)} мм от угла, измерьте диагональ. Ровно: ${g.a&&g.b?f1(Math.hypot(g.a,g.b)):'—'}</p>`;else if(r.bad)h='<p style="color:var(--bad)">Такой треугольник невозможен. Проверьте размеры.</p>';else h=`<strong>${f1(r.d)}°</strong><b>${angT(r)}</b><br>${f1(r.off(1000))} мм на метр${g.L?`<br>${f1(r.off(g.L))} мм на ${N(g.L)}`:''}<small>Ошибка диагонали в 1 мм даёт ±${f1(r.e)} мм на метр</small>`;$('gr').innerHTML=h;
+ const t=r&&!r.bad?Math.max(50,Math.min(130,90+(r.d-90)*4))*Math.PI/180:Math.PI/2,x=45+60*Math.cos(t),y=88-60*Math.sin(t);$('gs').innerHTML=`<path d="M45 88H118M45 88L${45+82*Math.cos(t)} ${88-82*Math.sin(t)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M45 88V8" stroke="var(--mut)" stroke-dasharray="4 4"/><path d="M${x} ${y}L108 88" stroke="#ff6a13" stroke-width="3"/>`};calc();
+ $('sh').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{[g.a,g.b]=b.dataset.p.split(',').map(Number);g.c=null;$('ga').value=g.a;$('gb').value=g.b;$('gc').value='';sv();calc();pick($('gc'))});
+ if(pr){bind('gn',g,'name',sv);del2(()=>{pr.ang=pr.ang.filter(x=>x!=g);sv();hide()})}}
+function boschS(){sheet(hd('Дальномер Bosch GLM')+`<p id="lzs" style="font-size:20px;font-weight:600"></p><p>На дальномере должен быть включён Bluetooth. Другие приложения, подключённые к нему (MeasureOn), закройте.</p><p>Откройте размер и сделайте замер кнопкой на приборе: цифра встанет в поле сама. Мерьте в режиме обычной длины, не площади.</p><label>Проверка: сделайте замер<input class="num" id="bt"></label><button class="pri" id="lzb"></button>`,{first:"bt"});lzUI()}
+function lzUI(){const e=$('lzs');if(!e)return;e.textContent=lz[0]||'Дальномер не подключён';$('lzb').textContent=lz[1]?'Отключить':'Подключить';$('lzb').onclick=()=>B(lz[1]?'laserOff':'laser')}
+window.__laser=(t,ok)=>{const was=lz[1];lz=[t,ok];if(ok&&!was)toast('Дальномер подключён');else if(was&&!ok)toast('Связь с дальномером потеряна');stat();lzUI()};
+window.__measure=mm=>{if(cur?.dataset.deg){toast('Это поле для градусов');return}if($('sh').hidden||!cur){toast('Замер '+N(mm)+' мм. Чтобы записать, откройте размер');return}const n=cur;n.value=N(mm);n.dispatchEvent(new Event('input'));fresh=true;toast(N(mm)+' мм');const a=[...$('sh').querySelectorAll('.num')].slice([...$('sh').querySelectorAll('.num')].indexOf(n)+1).find(x=>!x.value&&x.id!='gL');if(a){pick(a);a.focus({preventScroll:true})}};
+function sumSheet(pr){const t=summary(pr);sheet(hd('Сводка')+`<textarea id="sm" rows="14" readonly style="font-size:15px">${esc(t)}</textarea><button class="pri" id="cp">Скопировать</button>`);$('cp').onclick=async()=>{try{await B('copy',{v:t});toast('Сводка скопирована')}catch{$('sm').focus();$('sm').select();toast('Текст выделен, нажмите «Скопировать» в меню')}}}
+
+// ---- фото
+const toB=(c,q)=>new Promise((a,b)=>c.toBlob(x=>x?a(x):b(),'image/jpeg',q));
+const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const loadI=b=>new Promise((a,j)=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=()=>{a(i);setTimeout(()=>URL.revokeObjectURL(u),4000)};i.onerror=()=>{URL.revokeObjectURL(u);j()};i.src=u});
+async function addC(pr,c,name=''){const b=await toB(c,.88),p={id:uid(),pid:pr.id,name,note:'',w:c.width,h:c.height,c:Date.now(),marks:[],st:{...CF().st}};p.th=thumb(p,c);await put('blobs',p.id,b);S.photos[p.id]=p;save('photos',p);save('projects',pr);return p}
+$('cam').onchange=async e=>{const f=[...e.target.files],pr=S.projects[R.pid];e.target.value='';if(!pr)return;let last,bad=0;for(const x of f){toast('Добавляю фото…');try{const i=await loadI(x),k=Math.min(1,2400/Math.max(i.naturalWidth,i.naturalHeight)),c=mk(Math.round(i.naturalWidth*k),Math.round(i.naturalHeight*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);last=await addC(pr,c);c.width=0}catch{bad++}}
+ $('ts').hidden=true;render();if(bad)toast('Не удалось открыть фото: '+bad);else if(f.length==1&&last)openEd(last.id)};
+async function blank(pr){const c=mk(2000,1500),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,2000,1500);x.strokeStyle='#dbe5e3';x.lineWidth=2;for(let i=0;i<=2000;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,1500);if(i<=1500){x.moveTo(0,i);x.lineTo(2000,i)}x.stroke()}const p=await addC(pr,c,'Схема');openEd(p.id)}
+function thumb(p,im){const k=360/Math.max(p.w,p.h),c=mk(Math.round(p.w*k),Math.round(p.h*k)),x=c.getContext('2d');x.scale(k,k);x.drawImage(im,0,0,p.w,p.h);paint(x,p,null,{});return c.toDataURL('image/jpeg',.7)}
+
+// ---- рисование отметок (в пикселях фото)
+const FF='"Golos Text",system-ui,sans-serif';
+const FN={sys:['Обычный',FF],round:['Округлый','ui-rounded,"Arial Rounded MT Bold",sans-serif'],cond:['Узкий','"Avenir Next Condensed","Arial Narrow",sans-serif'],mono:['Чертёжный','ui-monospace,Menlo,monospace'],serif:['С засечками','ui-serif,Georgia,serif']};
+const DS={f:30,ff:'sys',w:1,e:'arrow',bg:1,lb:0,c:'#ff6a13'};
+const CF=()=>S.projects.settings||(S.projects.settings={id:'settings',cfg:1,u:0,st:{...DS},styles:[],tpl:[]});
+let PF=FF;
+// эталон: рамка с известными размерами задаёт плоскость стены
+function plane(p){const m=p.marks.find(m=>m.t=='rect'&&m.ref&&m.w&&m.h);if(!m)return null;const D=[[0,0],[m.w,0],[m.w,m.h],[0,m.h]],A=[];m.p.forEach(([x,y],i)=>{const[X,Y]=D[i];x/=p.w;y/=p.w;A.push([x,y,1,0,0,0,-X*x,-X*y,X],[0,0,0,x,y,1,-Y*x,-Y*y,Y])});
+ for(let i=0;i<8;i++){let b=i;for(let j=i;j<8;j++)if(Math.abs(A[j][i])>Math.abs(A[b][i]))b=j;[A[i],A[b]]=[A[b],A[i]];if(Math.abs(A[i][i])<1e-9)return null;for(let j=0;j<8;j++)if(j!=i){const k=A[j][i]/A[i][i];for(let c=i;c<9;c++)A[j][c]-=k*A[i][c]}}
+ const h=A.map((a,i)=>a[8]/a[i]),f=(x,y)=>{x/=p.w;y/=p.w;const z=h[6]*x+h[7]*y+1;return z>.05?[(h[0]*x+h[1]*y+h[2])/z,(h[3]*x+h[4]*y+h[5])/z]:null};return m.p.every(q=>f(...q))?f:null}
+function est(p,m){if(m.ref)return'';const f=plane(p);if(!f)return'';const q=(m.t=='dim'?[[m.x,m.y],[m.x2,m.y2]]:m.p||[]).map(a=>f(...a));if(!q.length||q.some(a=>!a))return'';const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),R=v=>Math.round(v/5)*5;
+ if(m.t=='dim')return''+R(d(...q));if(m.t=='rect')return R((d(q[0],q[1])+d(q[3],q[2]))/2)+' × '+R((d(q[0],q[3])+d(q[1],q[2]))/2);
+ if(m.t=='ang'){const a=Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0])-Math.atan2(q[2][1]-q[0][1],q[2][0]-q[0][0]),g=Math.abs(a*180/Math.PI)%360;return Math.round(g>180?360-g:g)+'°'}return''}
+const val=(p,m)=>{if(m.t=='rect'?m.w==null&&m.h==null:m.v==null){const e=est(p,m);if(e)return'≈'+e}return m.t=='rect'?N(m.w)+' × '+N(m.h):N(m.v)+(m.t=='ang'?'°':'')};
+function rr(x,a,b,w,h,r){x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)}
+function paint(x,p,sel,box){const u=Math.max(p.w,p.h)/1000,st={...DS,...(p.st||CF().st)},f=st.f*u,lw=f*.13*st.w;PF=FN[st.ff]?.[1]||FF;x.lineCap='round';x.lineJoin='round';x.textBaseline='middle';
+ const pill=(s,cx,cy,a,c,id)=>{x.font=`700 ${f}px ${PF}`;const w=x.measureText(s).width+f*.6,h=f*1.3;x.save();x.translate(cx,cy);x.rotate(a);x.textAlign='center';if(st.bg){rr(x,-w/2,-h/2,w,h,f*.25);x.fillStyle=c;x.fill();x.strokeStyle='#fff';x.lineWidth=f*.09;x.stroke();x.fillStyle=c==COL[0]?'#1d0d00':'#fff'}else{x.strokeStyle='#fff';x.lineWidth=f*.3;x.strokeText(s,0,f*.05);x.fillStyle=c}x.fillText(s,0,f*.05);x.restore();const S=Math.abs(Math.sin(a)),C=Math.abs(Math.cos(a)),W=w*C+h*S,H=w*S+h*C;box[id]=[cx-W/2,cy-H/2,W,H]};
+ const two=(c,ln)=>{x.strokeStyle='#fff';x.lineWidth=lw+f*.13;ln();x.strokeStyle=c;x.lineWidth=lw;ln()},hs=ps=>{for(const[a,b]of ps){x.beginPath();x.arc(a,b,f*.55,0,7);x.fillStyle='#ffffff66';x.fill();x.strokeStyle='#fff';x.lineWidth=f*.12;x.stroke()}},cap=m=>(st.lb&&m.l?m.l+' ':'')+val(p,m);
+ const O={pen:0,rect:1,ang:2,dim:3,note:4,util:5},occ=p.marks.filter(m=>m.t=='util'||m.t=='note').map(m=>{const q=f*(m.t=='util'?.8:.35);return[m.x-q,m.y-q,2*q,2*q,m.id]});for(const m of[...p.marks].sort((a,b)=>O[a.t]-O[b.t])){const on=m.id==sel,c=m.c||COL[0];
+ if(m.t=='dim'){const dx=m.x2-m.x,dy=m.y2-m.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,t=f*.5,ah=Math.min(f*.6,L*.3);two(c,()=>{x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x2,m.y2);for(const[a,b,s]of[[m.x,m.y,1],[m.x2,m.y2,-1]]){if(st.e=='arrow'||st.e=='bar'){x.moveTo(a-uy*t,b+ux*t);x.lineTo(a+uy*t,b-ux*t)}if(st.e=='arrow'){x.moveTo(a+s*ux*ah-uy*ah*.45,b+s*uy*ah+ux*ah*.45);x.lineTo(a,b);x.lineTo(a+s*ux*ah+uy*ah*.45,b+s*uy*ah-ux*ah*.45)}if(st.e=='tick'){const X=(ux-uy)*t*.75,Y=(uy+ux)*t*.75;x.moveTo(a-X,b-Y);x.lineTo(a+X,b+Y)}}x.stroke();if(st.e=='dot')for(const[a,b]of[[m.x,m.y],[m.x2,m.y2]]){x.beginPath();x.arc(a,b,f*.12,0,7);x.stroke()}});
+ const s=cap(m);x.font=`700 ${f}px ${PF}`;const w=x.measureText(s).width+f*.6;let a=Math.atan2(dy,dx);if(a>Math.PI/2+.01)a-=Math.PI;if(a<=-Math.PI/2+.01)a+=Math.PI;if(a>Math.PI/2-.02)a-=Math.PI;const o=w>L*.7||!st.bg?-f*1.25*(st.bg?1:.62):0;pill(s,(m.x+m.x2)/2-Math.sin(a)*o,(m.y+m.y2)/2+Math.cos(a)*o,a,c,m.id);if(on)hs([[m.x,m.y],[m.x2,m.y2]])}
+ else if(m.t=='rect'){two(c,()=>{x.beginPath();m.p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.setLineDash(m.ref?[f*.6,f*.45]:[]);x.stroke();x.setLineDash([])});pill((m.ref?'Эталон ':'')+cap(m),m.p.reduce((a,q)=>a+q[0],0)/4,m.p.reduce((a,q)=>a+q[1],0)/4,0,c,m.id);if(on)hs(m.p)}
+ else if(m.t=='ang'){const[v,a,b]=m.p,A=Math.atan2(a[1]-v[1],a[0]-v[0]),B=Math.atan2(b[1]-v[1],b[0]-v[0]),R=Math.min(f*2,ds(...v,...a)*.5,ds(...v,...b)*.5);let d=B-A;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;two(c,()=>{x.beginPath();x.moveTo(...a);x.lineTo(...v);x.lineTo(...b);x.stroke();x.beginPath();x.arc(v[0],v[1],R,A,A+d,d<0);x.stroke()});const M=A+d/2;pill(cap(m),Math.max(f,Math.min(p.w-f,v[0]+Math.cos(M)*(R+f*1.5))),Math.max(f,Math.min(p.h-f,v[1]+Math.sin(M)*(R+f*1.5))),0,c,m.id);if(on)hs(m.p)}
+ else if(m.t=='pen')two(c,()=>{x.beginPath();m.p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke()});
+ else if(m.t=='util'){const r=f*.75;x.beginPath();x.arc(m.x,m.y,r*(on?1.25:1),0,7);x.fillStyle=K[m.k][1];x.fill();x.strokeStyle='#fff';x.lineWidth=f*(on?.22:.12);x.stroke();x.save();x.translate(m.x,m.y);x.scale(r*1.2/24,r*1.2/24);x.translate(-12,-12);x.lineWidth=2.4;x.strokeStyle='#fff';x.stroke(new Path2D(K[m.k][2]));x.restore();
+ tag(x,p,occ,m,[ut(m),uv(m)].filter(Boolean),r,f*.78,'#fffffff0','#14201f',box)}
+ else{x.beginPath();x.arc(m.x,m.y,f*(on?.45:.28),0,7);x.fillStyle='#ffe14a';x.fill();x.strokeStyle='#14201f';x.lineWidth=f*.08;x.stroke();x.font=`600 ${f*.78}px ${PF}`;const W=f*11,ls=[];for(const par of(m.s||'Заметка').split('\n')){let l='';for(const w of par.split(' ')){if(l&&x.measureText(l+' '+w).width>W){ls.push(l);l=w}else l=l?l+' '+w:w}ls.push(l)}tag(x,p,occ,m,ls,f*.35,f*.78,'#ffe14af2','#14201f',box)}}}
+function tag(x,p,occ,m,ls,r,f,bg,fg,box){x.font=`600 ${f}px ${PF}`;const w=Math.max(...ls.map(l=>x.measureText(l).width))+f*.7,h=ls.length*f*1.22+f*.35;const g=f*.25,cl=(v,m)=>Math.max(0,Math.min(m,v)),R=m.x+r+g,Lf=m.x-r-g-w,D=m.y+r+g,U=m.y-r-g-h;let X,Y,best=1/0;[[R,m.y-h/2],[Lf,m.y-h/2],[m.x-w/2,D],[m.x-w/2,U],[R,D],[R,U],[Lf,D],[Lf,U]].forEach(([a,b],i)=>{const A=cl(a,p.w-w),B=cl(b,p.h-h);let c=i*w*h*.002+(Math.abs(A-a)+Math.abs(B-b))*f;for(const o of occ)c+=Math.max(0,Math.min(A+w,o[0]+o[2])-Math.max(A,o[0]))*Math.max(0,Math.min(B+h,o[1]+o[3])-Math.max(B,o[1]));if(c<best)best=c,X=A,Y=B});occ.push([X,Y,w,h]);rr(x,X,Y,w,h,f*.3);x.fillStyle=bg;x.fill();x.fillStyle=fg;x.textAlign='left';ls.forEach((l,i)=>x.fillText(l,X+f*.35,Y+f*.8+i*f*1.22));box[m.id]=[X,Y,w,h]}
+
+// ---- редактор
+let ed=null,tool='dim',kind='socket';const cv=$('cv'),cx=cv.getContext('2d');
+$('eback').innerHTML=ic(I.back);$('etp').innerHTML=ic('M4 4h16v5H4zM4 13h7v7H4zM15 13h5v7h-5z');$('eun').innerHTML=ic(I.undo);$('ere').innerHTML=ic(I.redo);$('eex').innerHTML=ic(I.out);
+const TL=[['move','Двигать'],['dim','Размер'],['util','Точка'],['rect','Рамка'],['ang','Угол'],['pen','Линия'],['note','Заметка']];
+$('tools').innerHTML=TL.map(t=>`<button data-t="${t[0]}">${ic(I[t[0]])}${t[1]}</button>`).join('');
+$('kinds').innerHTML=Object.keys(K).map(k=>`<button data-k="${k}">${kd(k)}${K[k][0]}</button>`).join('');
+function bar(){$('tools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tool));$('kinds').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==kind));$('kinds').hidden=tool!='util';if(ed){$('enm').textContent=fname(ed.p);$('eun').disabled=!ed.un.length;$('ere').disabled=!ed.re.length}}
+$('tools').onclick=e=>{const b=e.target.closest('button');if(b){tool=b.dataset.t;if(ed)ed.sel=null;bar();size()}};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;bar()}};
+async function openEd(id){const p=S.photos[id];if(!p||p.del)return;let im;try{im=await loadI(await getBlob(p))}catch{toast('Не удалось прочитать фото из памяти iPhone');return}
+ ed={p,im,k:1,x:0,y:0,sel:null,un:[],re:[],box:{},fit:1};ls.set('route',{v:'p',pid:p.pid,ph:id});$('ed').hidden=false;$('page').hidden=true;bar();size(1)}
+function closeEd(){if(!ed)return;const e=ed;ed=null;if(!e.p.del&&e.ch){e.p.th=thumb(e.p,e.im);save('photos',e.p);const pr=S.projects[e.p.pid];if(pr)save('projects',pr)}$('ed').hidden=true;$('page').hidden=false;ls.set('route',R);render()}
+$('eback').onclick=closeEd;
+const snap=()=>{ed.un.push(JSON.stringify(ed.p.marks));if(ed.un.length>60)ed.un.shift();ed.re=[];bar()};
+const ch=()=>{ed.ch=1;save('photos',ed.p);draw();bar()};
+const ur=(a,b)=>{if(!ed||!ed[a].length)return;ed[b].push(JSON.stringify(ed.p.marks));ed.p.marks=JSON.parse(ed[a].pop());ed.sel=null;ch()};
+$('eun').onclick=()=>ur('un','re');$('ere').onclick=()=>ur('re','un');
+function size(fit){if(!ed)return;const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;ed.d=d;ed.W=r.width;ed.H=r.height;ed.fit=Math.min(r.width/ed.p.w,r.height/ed.p.h);if(fit===1||ed.k<ed.fit||!ed.zoomed){ed.k=ed.fit;ed.zoomed=0}clamp();draw()}
+const ro=new ResizeObserver(()=>size());ro.observe(cv);
+function clamp(x=0){const w=ed.p.w*ed.k,h=ed.p.h*ed.k;ed.x=w<=ed.W?(ed.W-w)/2:Math.min(0,Math.max(ed.W-w,ed.x));ed.y=h<=ed.H?(ed.H-h)/2:Math.min(0,Math.max(ed.H-h,ed.y))}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(ed)frame()})}
+function frame(){const e=ed,q=e.d;const sc=(x)=>{x.drawImage(e.im,0,0,e.p.w,e.p.h);paint(x,e.p,e.sel,e.box)};cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#101616';cx.fillRect(0,0,cv.width,cv.height);cx.setTransform(q*e.k,0,0,q*e.k,q*e.x,q*e.y);sc(cx);
+ if(e.lp){const[px,py]=e.lp,R=62,Z=e.k*2.5,sx=px*e.k+e.x,sy=py*e.k+e.y,X=sx<e.W/2?e.W-R-12:R+12,Y=sy<R*2+60&&0?e.H-R-12:R+12;cx.setTransform(q,0,0,q,0,0);cx.save();cx.beginPath();cx.arc(X,Y,R,0,7);cx.fillStyle='#101616';cx.fill();cx.clip();cx.translate(X-px*Z,Y-py*Z);cx.scale(Z,Z);sc(cx);cx.restore();cx.lineWidth=3;cx.strokeStyle='#fff';cx.beginPath();cx.arc(X,Y,R,0,7);cx.stroke();cx.lineWidth=1.5;cx.strokeStyle='#000';cx.beginPath();cx.moveTo(X-12,Y);cx.lineTo(X+12,Y);cx.moveTo(X,Y-12);cx.lineTo(X,Y+12);cx.stroke()}}
+const P=new Map();let g=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const im=([x,y])=>[Math.max(0,Math.min(ed.p.w,(x-ed.x)/ed.k)),Math.max(0,Math.min(ed.p.h,(y-ed.y)/ed.k))];
+function hit(q,ends){const[x,y]=[(q[0]-ed.x)/ed.k,(q[1]-ed.y)/ed.k],k=ed.k,ms=[...ed.p.marks].reverse();
+ const s=ms.find(m=>m.id==ed.sel);if(s?.p&&s.t!='pen')for(let i=0;i<s.p.length;i++)if(ds(x,y,...s.p[i])*k<28)return{m:s,h:'p',i};if(s?.t=='dim')for(const[a,b,h]of[['x','y',1],['x2','y2',2]])if(ds(x,y,s[a],s[b])*k<28)return{m:s,h};
+ for(const m of ms)if((m.t=='util'||m.t=='note')&&ds(x,y,m.x,m.y)*k<24)return{m,h:1};
+ for(const m of ms){const b=ed.box[m.id];if(b&&x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3])return{m,h:0}}
+ for(const m of ms)if(m.t=='dim'){const L=ds(m.x,m.y,m.x2,m.y2)**2||1,t=Math.max(0,Math.min(1,((x-m.x)*(m.x2-m.x)+(y-m.y)*(m.y2-m.y))/L));if(ds(x,y,m.x+t*(m.x2-m.x),m.y+t*(m.y2-m.y))*k<16)return{m,h:0}}
+ for(const m of ms)if(m.p){const q=m.t=='rect'?[...m.p,m.p[0]]:m.t=='ang'?[m.p[1],m.p[0],m.p[2]]:m.p;for(let i=1;i<q.length;i++){const[a,b]=q[i-1],[c,d]=q[i],L=(a-c)**2+(b-d)**2||1,t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d-b))/L));if(ds(x,y,a+t*(c-a),b+t*(d-b))*k<16)return{m,h:0}}}return null}
+const DR=()=>['dim','rect','ang','pen'].includes(tool);
+function snapP(p,me){let b=14/ed.k,r=p;for(const m of ed.p.marks)if(m.t=='dim'&&m!=me)for(const[x,y]of[[m.x,m.y],[m.x2,m.y2]]){const d=ds(p[0],p[1],x,y);if(d<b){b=d;r=[x,y]}}return r}
+cv.onpointerdown=e=>{if(!ed)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}const q=pos(e);P.set(e.pointerId,q);
+ if(P.size==2){if(g?.was){ed.p.marks=JSON.parse(g.was);ed.sel=null}const[a,b]=[...P.values()];g={z:1,d:ds(...a,...b),k:ed.k,m:im2([(a[0]+b[0])/2,(a[1]+b[1])/2])};ed.lp=null;draw();return}
+ if(P.size>2)return;const h=hit(q);g={q,h:DR()&&!(h&&h.m.id==ed.sel)?null:h,tap:h,x:ed.x,y:ed.y,mv:0}};
+const im2=q=>[(q[0]-ed.x)/ed.k,(q[1]-ed.y)/ed.k];
+cv.onpointermove=e=>{if(!ed||!P.has(e.pointerId)||!g)return;const q=pos(e);P.set(e.pointerId,q);
+ if(g.z){if(P.size<2)return;const[a,b]=[...P.values()],c=[(a[0]+b[0])/2,(a[1]+b[1])/2];ed.k=Math.max(ed.fit,Math.min(ed.fit*10,g.k*ds(...a,...b)/g.d));ed.zoomed=ed.k>ed.fit*1.01;ed.x=c[0]-g.m[0]*ed.k;ed.y=c[1]-g.m[1]*ed.k;clamp();draw();return}
+ if(!g.mv){if(ds(...q,...g.q)<8)return;g.mv=1;
+  if(g.h){g.was=JSON.stringify(ed.p.marks);ed.sel=g.h.m.id;g.o=JSON.parse(JSON.stringify(g.h.m))}
+  else if(DR()){g.was=JSON.stringify(ed.p.marks);const a=tool=='pen'?im(g.q):snapP(im(g.q)),c=(ed.p.st||CF().st).c||COL[0],m=tool=='dim'?{id:uid(),t:'dim',x:a[0],y:a[1],x2:a[0],y2:a[1],v:null,l:'',c}:tool=='rect'?{id:uid(),t:'rect',p:[a,a,a,a],w:null,h:null,l:'',c}:tool=='ang'?{id:uid(),t:'ang',p:[a,a,a],v:null,l:'',c}:{id:uid(),t:'pen',p:[a],c};ed.p.marks.push(m);g.nw=m;ed.sel=m.id}}
+ const p=im(q);if(g.nw){const s=snapP(p,g.nw);const n=g.nw;if(n.t=='dim')[n.x2,n.y2]=s;else if(n.t=='rect'){const a=n.p[0];n.p=[a,[s[0],a[1]],s,[a[0],s[1]]]}else if(n.t=='ang'){const a=n.p[0],cl=(v,m)=>Math.max(0,Math.min(m,v));n.p=[a,s,[cl(a[0]+s[1]-a[1],ed.p.w),cl(a[1]-s[0]+a[0],ed.p.h)]]}else{const l=n.p[n.p.length-1];if(ds(...l,...p)*ed.k>3)n.p.push(p.map(Math.round))}ed.lp=n.t=='pen'?null:s}
+ else if(g.h){const m=g.h.m,o=g.o,dx=(q[0]-g.q[0])/ed.k,dy=(q[1]-g.q[1])/ed.k;if(g.h.h=='p'){const s=snapP(p);m.p=o.p.map((q,i)=>i==g.h.i?s:q);ed.lp=s}else if(m.p){m.p=o.p.map(q=>[Math.max(0,Math.min(ed.p.w,q[0]+dx)),Math.max(0,Math.min(ed.p.h,q[1]+dy))])}else if(m.t=='dim'&&g.h.h==2){const s=snapP(p,m);[m.x2,m.y2]=s;ed.lp=s}else if(m.t=='dim'&&g.h.h==1){const s=snapP(p,m);[m.x,m.y]=s;ed.lp=s}else if(m.t=='dim'){const X=Math.max(-Math.min(o.x,o.x2),Math.min(ed.p.w-Math.max(o.x,o.x2),dx)),Y=Math.max(-Math.min(o.y,o.y2),Math.min(ed.p.h-Math.max(o.y,o.y2),dy));m.x=o.x+X;m.x2=o.x2+X;m.y=o.y+Y;m.y2=o.y2+Y}else{m.x=Math.max(0,Math.min(ed.p.w,o.x+dx));m.y=Math.max(0,Math.min(ed.p.h,o.y+dy));ed.lp=[m.x,m.y]}}
+ else{ed.x=g.x+q[0]-g.q[0];ed.y=g.y+q[1]-g.q[1];clamp()}draw()};
+const up=e=>{if(!ed||!P.delete(e.pointerId))return;if(P.size||!g){return}const G=g;g=null;ed.lp=null;if(G.z){draw();return}
+ if(e.type=='pointercancel'){if(G.was)ed.p.marks=JSON.parse(G.was);draw();return}
+ if(G.was){ed.un.push(G.was);ed.re=[];if(G.nw&&(G.nw.t=='dim'?ds(G.nw.x,G.nw.y,G.nw.x2,G.nw.y2):G.nw.t=='pen'?99:ds(...G.nw.p[0],...G.nw.p[G.nw.t=='rect'?2:1]))*ed.k<14){ed.p.marks=JSON.parse(ed.un.pop());draw();return}ch();if(G.nw){if(G.nw.t=='pen'){ed.sel=null;draw()}else markS(G.nw,1)}return}
+ if(G.mv){draw();return}
+ if(G.tap){ed.sel=G.tap.m.id;draw();markS(G.tap.m);return}
+ ed.sel=null;const p=im(G.q);
+ if(tool=='util'){snap();const m={id:uid(),t:'util',k:kind,x:p[0],y:p[1],h:null,x0:null,cr:ls.get('cr','l'),r:kind=='rad'?'e':'c',n:1,s:''};ed.p.marks.push(m);ed.sel=m.id;ch();markS(m,1)}
+ else if(tool=='note'){snap();const m={id:uid(),t:'note',x:p[0],y:p[1],s:''};ed.p.marks.push(m);ed.sel=m.id;ch();markS(m,1)}
+ else{draw();if(DR())toast({dim:'Проведите пальцем от точки до точки',rect:'Проведите пальцем по диагонали рамки',ang:'Проведите от вершины угла вдоль стороны',pen:'Рисуйте пальцем'}[tool])}};
+cv.onpointerup=cv.onpointercancel=up;
+cv.onwheel=e=>{if(!ed)return;e.preventDefault();const q=pos(e),m=im2(q);ed.k=Math.max(ed.fit,Math.min(ed.fit*10,ed.k*Math.exp(-e.deltaY*.0015)));ed.zoomed=ed.k>ed.fit*1.01;ed.x=q[0]-m[0]*ed.k;ed.y=q[1]-m[1]*ed.k;clamp();draw()};
+const seg=(id,v,o)=>`<div class="seg" id="${id}">${o.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]==v}">${x[1]}</button>`).join('')}</div>`;
+const onseg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$(id).querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x==b));f(b.dataset.v)};
+function markS(m,nw){ed.cm=m;ed.sel=m.id;let was=nw?null:JSON.stringify(ed.p.marks);const E=ed,c=()=>{if(was){E.un.push(was);E.re=[];was=null}ch()},v=x=>x==null?'':N(x);
+ const hint=n=>{const h=$('hn');if(h)h.textContent=/[.,a-zа-я]/i.test(n.value)&&num(n.value)!=null?'Запишу '+N(num(n.value))+' мм':''};
+ const close=()=>{E.sel=null;if(m.t=='note'&&!m.s.trim()){E.p.marks=E.p.marks.filter(x=>x!=m);if(nw)E.un.pop();if(ed)ch()}if(ed){ed.y-=0;clamp();draw()}};
+ if(m.t=='dim'){sheet(hd('Размер, мм',1)+`<input class="num" id="dv" aria-label="Размер, мм" value="${v(m.v)}"><div class="hint" id="hn"></div><div class="chips" id="dc">${DL.map(l=>`<button data-v="${l}" aria-pressed="${l==m.l}">${l}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap"><input id="dl" aria-label="Подпись" placeholder="Подпись для сводки" value="${esc(m.l)}"></div><div class="row" id="cl">${COL.map((k,i)=>`<button class="sw" data-v="${k}" aria-label="Цвет ${i+1}" aria-pressed="${k==m.c}" style="background-color:${k}"></button>`).join('')}</div>`+PAD,{clear:1,first:'dv',num:n=>{m.v=num(n.value);hint(n);c()},close});
+ onseg('dc',l=>{m.l=m.l==l?'':l;$('dl').value=m.l;c()});onseg('cl',k=>{m.c=k;c()});bind('dl',m,'l',c)}
+ else if(m.p){const cols=`<div class="row" id="cl">${COL.map((k,i)=>`<button class="sw" data-v="${k}" aria-label="Цвет ${i+1}" aria-pressed="${k==m.c}" style="background-color:${k}"></button>`).join('')}</div>`,lab=`<input id="dl" aria-label="Подпись" placeholder="Подпись: ${m.t=='rect'?'окно, ниша, проём':'левый угол'}" value="${esc(m.l)}">`;
+ if(m.t=='rect')sheet(hd('Рамка',1)+`<div class="g2"><label>Ширина, мм<input class="num" id="rw" value="${v(m.w)}"></label><label>Высота, мм<input class="num" id="rh" value="${v(m.h)}"></label></div><div class="hint" id="hn"></div><label class="ck"><input type="checkbox" id="rf" ${m.ref?'checked':''}>Эталон: считать остальные размеры этой стены</label>${lab}${cols}`+PAD,{clear:1,first:'rw',num:n=>{m[n.id=='rw'?'w':'h']=num(n.value);hint(n);c()},close});
+ else if(m.t=='ang')sheet(hd('Угол, градусы',1)+`<input class="num" id="av" data-deg="1" aria-label="Угол, градусы" value="${v(m.v)}">${lab}${cols}`+PAD,{clear:1,first:'av',num:n=>{const q=parseFloat(n.value.replace(',','.'));m.v=q>=0&&q<=360?q:null;c()},close});
+ else sheet(hd('Линия',1)+cols,{clear:1,close});
+ onseg('cl',k=>{m.c=k;c()});if($('dl'))bind('dl',m,'l',c);if($('rf'))$('rf').onchange=e=>{if(e.target.checked)E.p.marks.forEach(x=>{if(x.t=='rect')delete x.ref});if(e.target.checked)m.ref=1;else delete m.ref;c();if(m.ref)toast('Поставьте углы рамки точно по углам предмета')}}
+ else if(m.t=='util'){const cnt=/socket|switch/.test(m.k);sheet(hd(K[m.k][0],1)+`<div class="chips" id="uk">${Object.keys(K).map(k=>`<button data-v="${k}" aria-pressed="${k==m.k}">${K[k][0]}</button>`).join('')}</div><div class="g2"><label>От пола, мм<input class="num" id="uh" value="${v(m.h)}"></label><label>От угла, мм<input class="num" id="ud" value="${v(m.x0)}"></label></div><div class="hint" id="hn"></div>${seg('uc',m.cr,[['l','Левый угол'],['r','Правый угол']])}${seg('ur',m.r,[['c','До центра'],['e','До низа и края']])}${cnt?seg('un',m.n,[1,2,3,4,5].map(n=>[n,n+' шт'])):''}<input id="us" aria-label="Примечание" placeholder="${m.k=='rad'?'Ширина × высота × глубина':'Диаметр, размер, примечание'}" value="${esc(m.s)}">`+PAD,{clear:1,first:'uh',num:n=>{m[n.id=='uh'?'h':'x0']=num(n.value);hint(n);c()},close});
+ onseg('uk',k=>{m.k=k;if(!/socket|switch/.test(k))m.n=1;c();markS(m,nw)});onseg('uc',x=>{m.cr=x;ls.set('cr',x);c()});onseg('ur',x=>{m.r=x;c()});if(cnt)onseg('un',x=>{m.n=+x;c()});bind('us',m,'s',c)}
+ else{sheet(hd('Заметка',1)+`<textarea id="nt" rows="4" placeholder="Что важно в этом месте">${esc(m.s)}</textarea>`,{clear:1,close});bind('nt',m,'s',c);$('nt').focus()}
+ const b=$('sdel');b.onclick=()=>{if(was)E.un.push(was);else if(nw!==1||1)E.un.push(JSON.stringify(E.p.marks));was=null;E.re=[];E.p.marks=E.p.marks.filter(x=>x.id!=m.id);m.s=m.s||' ';hide();ch();toast('Удалено. Вернуть можно стрелкой «Отменить»')};
+ // отметка не должна прятаться под панелью
+ const top=$('sh').getBoundingClientRect().top-cv.getBoundingClientRect().top,y=(m.t=='dim'?(m.y+m.y2)/2:m.p?m.p.reduce((a,q)=>a+q[1],0)/m.p.length:m.y)*ed.k+ed.y;if(y>top-50){ed.y-=y-Math.max(60,top/2);draw()}}
+$('enm').onclick=()=>{const p=ed.p,s=()=>{save('photos',p);bar()};sheet(hd('Фото',1)+`<label>Название<input id="fn" value="${esc(p.name)}" placeholder="${esc(fname(p))}"></label><div class="chips" id="fc">${PL.map(l=>`<button data-v="${l}" aria-pressed="${l==p.name}">${l}</button>`).join('')}</div><label>Заметка к фото<textarea id="ft" rows="3">${esc(p.note)}</textarea></label>`);
+ bind('fn',p,'name',s);bind('ft',p,'note',s);onseg('fc',l=>{p.name=l;$('fn').value=l;s()});
+ del2(()=>{kill(p);hide();closeEd()})};
+
+// ---- шаблоны разметки (координаты в долях фото) и оформления
+const D=(l,x,y,x2,y2)=>({t:'dim',l,x,y,x2,y2}),U=(k,x,y,n=1)=>({t:'util',k,x,y,n}),Q=(l,a,b,c,d)=>({t:'rect',l,p:[[a,b],[c,b],[c,d],[a,d]]});
+const TP=[['Прямая стена',[D('Ширина стены',.08,.1,.92,.1),D('Высота',.07,.15,.07,.85)]],
+['Стена с окном',[D('Ширина стены',.08,.08,.92,.08),D('Высота',.07,.13,.07,.88),Q('Окно',.35,.25,.65,.55),D('Простенок слева',.1,.4,.34,.4),D('Простенок справа',.66,.4,.9,.4),D('Окно от пола',.5,.56,.5,.88)]],
+['Ниша или шкаф',[D('Ширина вверху',.15,.12,.85,.12),D('Ширина по центру',.15,.45,.85,.45),D('Ширина внизу',.15,.82,.85,.82),D('Высота слева',.12,.14,.12,.86),D('Высота по центру',.5,.14,.5,.86),D('Высота справа',.88,.14,.88,.86),D('Глубина',.2,.95,.45,.95)]],
+['Кухня: коммуникации',[U('cold',.35,.68),U('hot',.45,.68),U('sewer',.4,.82),U('gas',.8,.62),U('vent',.75,.12),U('socket',.15,.5,2),U('socket',.6,.5,2),U('switch',.08,.35)]],
+['Дверь или проём',[Q('Проём',.3,.18,.7,.85),D('От угла слева',.05,.55,.29,.55),D('От угла справа',.71,.55,.95,.55),D('Глубина проёма',.3,.92,.5,.92)]],
+['Батарея под окном',[Q('Окно',.25,.12,.75,.5),{...U('rad',.5,.72),r:'e'},D('Подоконник от пола',.82,.52,.82,.92),D('Вынос батареи от стены',.3,.95,.5,.95)]]].map(([n,m])=>({n,m}));
+const ST=[['Стандарт',DS],['Мелкий тонкий',{...DS,f:20,w:.7}],['Крупный',{...DS,f:44,w:1.3}],['Чертёж',{...DS,ff:'mono',f:28,w:.7,e:'tick',bg:0,c:'#111111'}],['С подписями',{...DS,f:26,lb:1}]].map(([n,s])=>({n,s}));
+const scl=(m,a,b)=>{const o=JSON.parse(JSON.stringify(m));if(o.p)o.p=o.p.map(q=>[q[0]*a,q[1]*b]);else{o.x*=a;o.y*=b;if('x2'in o){o.x2*=a;o.y2*=b}}return o};
+const svC=()=>save('projects',CF());
+function useT(t){const p=ed.p;snap();for(const m of t.m){const o=scl(m,p.w,p.h);o.id=uid();if(o.t=='dim'||o.t=='ang')o.v=null;if(o.t=='rect')o.w=o.h=null;if(o.t=='util')Object.assign(o,{h:null,x0:null,cr:o.cr||'l',r:o.r||'c',s:o.s||''});if(o.t!='util'&&o.t!='note')o.c=(p.st||CF().st).c||COL[0];p.marks.push(o)}tool='move';hide();ch();size();toast('Передвиньте линии и точки на место')}
+function walk(after){const a=ed.p.marks,i=after?a.indexOf(after)+1:0,m=a.slice(i).find(noV);if(!m){ed.walk=0;toast(miss(ed.p)?'Список пройден, без цифр осталось: '+miss(ed.p):'Все размеры введены');return}ed.walk=0;markS(m);ed.walk=1}
+function tplS(){const c=CF(),n=miss(ed.p),row=(t,i,k)=>`<div class="tp"><button data-u="${k}${i}">${esc(t.n)}</button>${k=='o'?`<button class="del" data-d="${i}">Удалить</button>`:''}</div>`;sheet(hd('Шаблоны')+seg('tb',0,[[0,'Разметка'],[1,'Оформление']])+(n?`<button class="pri" id="wk">Ввести размеры по порядку (${n})</button>`:'')+TP.map((t,i)=>row(t,i,'b')).join('')+c.tpl.map((t,i)=>row(t,i,'o')).join('')+(ed.p.marks.length?`<label>Сохранить разметку этого фото как шаблон<input id="tn" placeholder="Название шаблона"></label><button id="ts2">Сохранить шаблон</button>`:''));
+ onseg('tb',()=>styS());if(n)$('wk').onclick=()=>{hide();walk()};
+ $('sh').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>useT((b.dataset.u[0]=='b'?TP:c.tpl)[+b.dataset.u.slice(1)]));
+ $('sh').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(!b.dataset.y){b.dataset.y=1;b.textContent='Точно?';return}c.tpl.splice(+b.dataset.d,1);svC();tplS()});
+ if($('ts2'))$('ts2').onclick=()=>{const p=ed.p,m=p.marks.filter(m=>m.t!='pen').map(m=>{const o=scl(m,1/p.w,1/p.h);delete o.id;delete o.ref;if(o.t=='util')o.h=o.x0=null;else if(o.t=='rect')o.w=o.h=null;else if(o.t!='note')o.v=null;return o});c.tpl.push({n:$('tn').value.trim()||'Мой шаблон '+(c.tpl.length+1),m});svC();tplS();toast('Шаблон сохранён')}}
+function styS(){const p=ed.p,c=CF(),s=p.st={...DS,...(p.st||c.st)};sheet(hd('Шаблоны')+seg('tb',1,[[0,'Разметка'],[1,'Оформление']])+`<canvas id="spv" width="720" height="150"></canvas><div class="chips">${ST.map((t,i)=>`<button data-u="b${i}">${t.n}</button>`).join('')}${c.styles.map((t,i)=>`<button data-u="o${i}">${esc(t.n)}</button>`).join('')}</div><label>Размер цифр: <span id="fv">${s.f}</span><input type="range" id="sf" min="14" max="64" value="${s.f}"></label><label>Толщина линий<input type="range" id="sw" min="0.5" max="2.5" step="0.1" value="${s.w}"></label><label>Шрифт</label><div class="chips" id="sn">${Object.keys(FN).map(k=>`<button data-v="${k}" aria-pressed="${k==s.ff}" style='font-family:${FN[k][1]}'>${FN[k][0]}</button>`).join('')}</div><label>Концы линий</label>${seg('se',s.e,[['arrow','Стрелки'],['tick','Засечки'],['bar','Черта'],['dot','Точки']])}<label>Цвет новых линий</label><div class="row" id="cl">${COL.map((k,i)=>`<button class="sw" data-v="${k}" aria-label="Цвет ${i+1}" aria-pressed="${k==s.c}" style="background-color:${k}"></button>`).join('')}</div><label class="ck"><input type="checkbox" id="sb" ${s.bg?'checked':''}>Цветная плашка под цифрой</label><label class="ck"><input type="checkbox" id="sl" ${s.lb?'checked':''}>Показывать подпись рядом с цифрой</label><label>Сохранить оформление как шаблон<input id="tn" placeholder="Название"></label><button id="ts2">Сохранить шаблон</button>${c.styles.length?'<button class="del" id="sx">Удалить мои шаблоны оформления</button>':''}`);
+ const pv=()=>{const x=$('spv').getContext('2d');x.fillStyle='#d9e4e1';x.fillRect(0,0,720,150);paint(x,{w:720,h:150,st:{...s,f:s.f*1.3},marks:[{id:1,t:'dim',x:40,y:95,x2:680,y2:95,v:3480,l:'Ширина',c:s.c}]},null,{})},ok=()=>{c.st={...s};ed.ch=1;svC();save('photos',p);$('fv').textContent=s.f;pv();draw()};pv();
+ onseg('tb',()=>tplS());$('sf').oninput=e=>{s.f=+e.target.value;ok()};$('sw').oninput=e=>{s.w=+e.target.value;ok()};onseg('sn',v=>{s.ff=v;ok()});onseg('se',v=>{s.e=v;ok()});onseg('cl',v=>{s.c=v;ok()});$('sb').onchange=e=>{s.bg=+e.target.checked;ok()};$('sl').onchange=e=>{s.lb=+e.target.checked;ok()};
+ $('sh').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const t=(b.dataset.u[0]=='b'?ST:c.styles)[+b.dataset.u.slice(1)];Object.assign(s,t.s);if(p.marks.some(m=>m.c&&m.c!=s.c)){snap();p.marks.forEach(m=>{if(m.c)m.c=s.c})}ok();styS()});
+ $('ts2').onclick=()=>{c.styles.push({n:$('tn').value.trim()||'Мой стиль '+(c.styles.length+1),s:{...s}});svC();styS();toast('Оформление сохранено')};
+ if($('sx'))$('sx').onclick=e=>{const b=e.target;if(!b.dataset.y){b.dataset.y=1;b.textContent='Точно удалить?';return}c.styles=[];svC();styS()}}
+$('etp').onclick=()=>{ed.sel=null;tplS()};
+
+// ---- выгрузка
+const clean=s=>s.replace(/[\\/:*?"<>|#&'\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Замер';
+async function full(p,im){im||=await loadI(await getBlob(p));const u=Math.max(p.w,p.h)/1000,b=Math.round(46*u),c=mk(p.w,p.h+b),x=c.getContext('2d');x.drawImage(im,0,0,p.w,p.h);paint(x,p,null,{});x.fillStyle='#0b5560';x.fillRect(0,p.h,p.w,b);x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';x.font=`600 ${22*u}px ${FF}`;const pr=S.projects[p.pid];x.fillText(`${pname(pr)} — ${fname(p)}, ${day(p.c)}, размеры в мм`,16*u,p.h+b/2,p.w-32*u);const r=await toB(c,.9);c.width=0;return r}
+async function out(filename,data){try{await B('share',{k:filename,v:await b64(data)});$('ts').hidden=true}catch{toast('Не удалось подготовить файл')}}
+$('bigx').onclick=()=>{URL.revokeObjectURL($('bigi').src);$('big').hidden=true};
+$('eex').onclick=async()=>{const{p,im}=ed;toast('Готовлю фото…');try{await out(clean(pname(S.projects[p.pid])+' '+fname(p))+'.jpg',await full(p,im),1)}catch{toast('Не удалось подготовить фото')}};
+const CT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return~c>>>0};
+function zip(fs){const E=new TextEncoder(),o=[],cd=[];let at=0;const hdr=(sig,f,ex)=>{const n=E.encode(f.n),c=sig==0x02014b50,v=new DataView(new ArrayBuffer(c?46:30));let i=0;const w=(x,s)=>{s==4?v.setUint32(i,x,true):v.setUint16(i,x,true);i+=s};w(sig,4);if(c)w(20,2);w(20,2);w(0x800,2);w(0,2);w(0,2);w(0x21,2);w(f.c,4);w(f.b.length,4);w(f.b.length,4);w(n.length,2);w(0,2);if(c){w(0,2);w(0,2);w(0,2);w(0,4);w(ex,4)}return[new Uint8Array(v.buffer),n]};
+ for(const f of fs){f.c=crc(f.b);const h=hdr(0x04034b50,f);cd.push(...hdr(0x02014b50,f,at));o.push(...h,f.b);at+=h[0].length+h[1].length+f.b.length}
+ const s=cd.reduce((a,b)=>a+b.length,0),v=new DataView(new ArrayBuffer(22));v.setUint32(0,0x06054b50,true);v.setUint16(8,fs.length,true);v.setUint16(10,fs.length,true);v.setUint32(12,s,true);v.setUint32(16,at,true);return new Blob([...o,...cd,v.buffer],{type:'application/zip'})}
+async function zipAll(pr,b){b.disabled=true;const h=phs(pr.id),fs=[{n:'Сводка.txt',b:new TextEncoder().encode('﻿'+summary(pr).replace(/\n/g,'\r\n'))}];try{for(let i=0;i<h.length;i++){toast(`Готовлю фото ${i+1} из ${h.length}`);fs.push({n:`${i+1} ${clean(fname(h[i]))}.jpg`,b:new Uint8Array(await(await full(h[i])).arrayBuffer())})}await out(clean('Замер '+pname(pr))+'.zip',zip(fs))}catch{toast('Не удалось собрать архив')}b.disabled=false}
+
+// ---- запуск
+(async()=>{render();for(const s of['projects','photos'])try{for(const t of await B('all',{s}))try{const o=JSON.parse(t);if(o.del)rm(s,o.id);else S[s][o.id]=o}catch{}}catch{err='Не удалось прочитать память iPhone'}
+ const r0=ls.get('route',{v:'home'});R={v:r0.v,pid:r0.pid};render();if(r0.ph&&S.photos[r0.ph])openEd(r0.ph);B('ready')})();
+}
+</script>
+</body></html>

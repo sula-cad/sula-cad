@@ -1,0 +1,21 @@
+name: Сборка приложения
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Сборка
+        run: xcodebuild -project Zamer.xcodeproj -target Zamer -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Упаковка
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/Zamer.app Payload/
+          zip -qry Zamer.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zamer
+          path: Zamer.ipa
+          if-no-files-found: error
