@@ -118,6 +118,8 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKNavigati
         case "laser":
             laser.start()
             reply(id, true, "")
+        case "shoot":
+            reply(id, laser.shoot(), "")
         case "laserOff":
             laser.stop()
             reply(id, true, "")

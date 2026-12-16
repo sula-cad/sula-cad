@@ -1,3 +1,4 @@
+import AudioToolbox
 import CoreBluetooth
 import Foundation
 
@@ -13,6 +14,9 @@ final class Laser: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private let service = CBUUID(string: "02A6C0D0-0451-4000-B000-FB3210111989")
     private let channel = CBUUID(string: "02A6C0D1-0451-4000-B000-FB3210111989")
     private let autoSend = Data([0xC0, 0x55, 0x02, 0x01, 0x00, 0x1A])
+    /// Нажатие кнопки замера с телефона: первый раз включает луч, второй меряет.
+    private let trigger = Data([0xC0, 0x56, 0x01, 0x00, 0x1E])
+    private var link: CBCharacteristic?
     private let savedKey = "laserOn"
 
     private var central: CBCentralManager?
@@ -41,6 +45,17 @@ final class Laser: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         } else {
             onState?(text, ready)
         }
+    }
+
+    func shoot() -> Bool {
+        guard ready, let d = device, let c = link else { return false }
+        send(trigger, to: c, on: d)
+        return true
+    }
+
+    private func send(_ data: Data, to c: CBCharacteristic, on d: CBPeripheral) {
+        let type: CBCharacteristicWriteType = c.properties.contains(.write) ? .withResponse : .withoutResponse
+        d.writeValue(data, for: c, type: type)
     }
 
     func stop() {
@@ -142,8 +157,8 @@ final class Laser: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             report("Дальномер не разрешил связь. Выключите и включите его", false)
             return
         }
-        let type: CBCharacteristicWriteType = characteristic.properties.contains(.write) ? .withResponse : .withoutResponse
-        peripheral.writeValue(autoSend, for: characteristic, type: type)
+        link = characteristic
+        send(autoSend, to: characteristic, on: peripheral)
         report("Дальномер подключён", true)
     }
 
@@ -153,6 +168,7 @@ final class Laser: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if let mm = Laser.millimetres(bytes) {
             // Байт 3: младшие два бита край прибора, остальные режим (1 = обычная длина).
             // Bosch это не описывает, поэтому край можно задать и вручную.
+            AudioServicesPlaySystemSound(1057)
             onMeasure?(mm, Int(bytes[3] & 3), bytes[3] >> 2 == 1)
         }
     }
