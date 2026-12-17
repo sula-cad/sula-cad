@@ -1,0 +1,20 @@
+workflows:
+  zamer:
+    name: Zamer
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build
+        script: |
+          set -e
+          xcodebuild -project Zamer.xcodeproj -target Zamer -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package
+        script: |
+          set -e
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/Zamer.app Payload/
+          zip -qry Zamer.ipa Payload
+    artifacts:
+      - Zamer.ipa
